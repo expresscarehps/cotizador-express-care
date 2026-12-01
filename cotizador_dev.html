@@ -622,7 +622,7 @@ label.chk-sin-nombre input:checked + span{color:var(--val-dark-blue);font-weight
   <div class="card">
     <p class="st">Cliente</p>
     <div class="g2">
-      <div><label>Nombre <span class="req">*</span></label><input type="text" id="cli-nombre" required="" placeholder="Nombre del cliente">
+      <div><label id="lbl-nombre"><span id="lbl-nombre-txt">Nombre</span> <span class="req">*</span></label><input type="text" id="cli-nombre" required="" placeholder="Nombre del cliente">
         <label class="chk-sin-nombre"><input type="checkbox" id="cli-sin-nombre"><span>Sin nombre (solo trae teléfono)</span></label></div>
       <div><label id="lbl-tel">Teléfono (10 dígitos) <span class="req" id="req-tel">*</span></label><input type="tel" id="cli-tel" required="" oninput="this.value=normalizarTelefono(this.value)" maxlength="16" placeholder="614 000 0000" inputmode="numeric" pattern="[0-9]{10}"></div>
     </div>
@@ -1088,7 +1088,7 @@ var MODO_PRUEBA = (typeof window!=='undefined' && window.location && /[?&]test=1
 // Se detecta por el nombre del archivo: en dev, el aviso real a GHL pide confirmación explícita
 // (para no etiquetar clientes reales por accidente). También viaja en el aviso como "fuente".
 var ES_DEV = (typeof window!=='undefined' && window.location && /dev\.html?$/i.test(window.location.pathname||''));
-var VERSION_PAGINA = 'dev 2026-12-01 Se quitó la pestaña Pendientes (la revisión en vivo de n8n quedó apagada); dev 2026-12-01 Origen Interno: teléfono opcional y sin aviso a GHL (botón «Ya la envié» apagado); dev 2026-11-30 Origen: nuevas opciones Flotillas e Interno (autos de la empresa); dev 2026-11-27 Suspensión: 5% de descuento automático en la mano de obra de amortiguadores cuando la cotización lleva exactamente 2 delanteros y 2 traseros (con leyenda en WhatsApp y PDF); dev 2026-11-25 Afinación con dos opciones de bujías (total por opción); márgenes: filtros 30% y bujías 25%; dev 2026-11-25 lista de precios VEGA 24-nov-2026 (1,370 llantas; demanda por marca recalculada; VEGA sin existencia sigue como referencia de precio de Chavitar con nota al asesor); dev 2026-11-23 pestana Pendientes de WhatsApp (solo lectura; lee de Firestore pendientes_prueba/actual; numerito y semaforo en la pestana; aviso de lista vieja a los 20 min); dev 2026-11-23 rectificado de frenos con precio fijo automatico (gratis con balatas delanteras y traseras; por pieza con un solo eje; tarjeta en Config solo administrador); dev 2026-11-19 Chavitar como 4o proveedor de llantas (1,464 llantas; equivalentes con Servillantas/VEGA; comprar en CHAV/SERV/VEGA); dev 2026-11-13 buscador de medidas: ignora la P inicial y ZR=R; frenos con dos opciones de balatas (Opción 1 alto rendimiento (cerámica) / Opción 2 convencionales (semi metálicas)); candado de No. de parte; catalogo Servillantas 24-sep-2026, VEGA 24-nov-2026, AYALA noviembre 2026';
+var VERSION_PAGINA = 'dev 2026-12-01 En Interno el campo Nombre pasa a «No. económico o número de unidad» (acepta solo números); dev 2026-12-01 Se quitó la pestaña Pendientes (la revisión en vivo de n8n quedó apagada); dev 2026-12-01 Origen Interno: teléfono opcional y sin aviso a GHL (botón «Ya la envié» apagado); dev 2026-11-30 Origen: nuevas opciones Flotillas e Interno (autos de la empresa); dev 2026-11-27 Suspensión: 5% de descuento automático en la mano de obra de amortiguadores cuando la cotización lleva exactamente 2 delanteros y 2 traseros (con leyenda en WhatsApp y PDF); dev 2026-11-25 Afinación con dos opciones de bujías (total por opción); márgenes: filtros 30% y bujías 25%; dev 2026-11-25 lista de precios VEGA 24-nov-2026 (1,370 llantas; demanda por marca recalculada; VEGA sin existencia sigue como referencia de precio de Chavitar con nota al asesor); dev 2026-11-23 pestana Pendientes de WhatsApp (solo lectura; lee de Firestore pendientes_prueba/actual; numerito y semaforo en la pestana; aviso de lista vieja a los 20 min); dev 2026-11-23 rectificado de frenos con precio fijo automatico (gratis con balatas delanteras y traseras; por pieza con un solo eje; tarjeta en Config solo administrador); dev 2026-11-19 Chavitar como 4o proveedor de llantas (1,464 llantas; equivalentes con Servillantas/VEGA; comprar en CHAV/SERV/VEGA); dev 2026-11-13 buscador de medidas: ignora la P inicial y ZR=R; frenos con dos opciones de balatas (Opción 1 alto rendimiento (cerámica) / Opción 2 convencionales (semi metálicas)); candado de No. de parte; catalogo Servillantas 24-sep-2026, VEGA 24-nov-2026, AYALA noviembre 2026';
 
 var RIN = {
   'a': {mon:85,  bal:80,  piv:20, h:'Montaje $85 - Balanceo $80 - Pivote $20 por llanta'},
@@ -3776,7 +3776,7 @@ function validarCampos(){
     var cilNum = esCil ? parseInt(val) : 0;
     var anioNum = esAnio ? parseInt(val) : 0;
     var invalido = !val || val==='-' || val==='0' || val==='--' || /^[-\s0]+$/.test(val) || (['v-marca','v-modelo'].indexOf(c.id)>=0 && val.length<2) || (esCil && (isNaN(cilNum)||cilNum<2||cilNum>16)) || (esAnio && (isNaN(anioNum)||val.length!==4||!/^(19|20)/.test(val)));
-    var etiqueta=c.label;
+    var etiqueta=(c.id==='cli-nombre' && origenEsInterno())?'No. económico o número de unidad':c.label;
     var telOpcional = c.id==='cli-tel' && telefonoOpcional() && !val;   // Facebook/Instagram: el teléfono puede ir vacío
     if(soloLlantas && (c.id==='v-modelo'||c.id==='v-anio'||c.id==='v-cil')) invalido=false;
     // "SOLO LLANTAS" en una cotización con servicios de taller: se necesita el vehículo real
@@ -3786,7 +3786,7 @@ function validarCampos(){
     else if(c.id==='cli-tel' && !/^[0-9]{10}$/.test(val)){ invalido=true; if(val) etiqueta='Teléfono del cliente (deben ser exactamente 10 dígitos)'; }
     if(c.id==='cli-tel' && /^[0-9]{10}$/.test(val) && telefonoFalso(val)){ invalido=true; etiqueta='Teléfono del cliente (ese número parece inventado, como 6140000000: pide el teléfono real del cliente)'; }
     // Nombre: no puede ser solo números (un teléfono no es un nombre). Sin nombre => casilla "Sin nombre".
-    if(c.id==='cli-nombre' && !sinNombre && val && /^[0-9\s+()\-.]+$/.test(val)){ invalido=true; etiqueta='Nombre del cliente (no puede ser solo números; si no trae nombre marca "Sin nombre")'; }
+    if(c.id==='cli-nombre' && !sinNombre && !origenEsInterno() && val && /^[0-9\s+()\-.]+$/.test(val)){ invalido=true; etiqueta='Nombre del cliente (no puede ser solo números; si no trae nombre marca "Sin nombre")'; }
     if(invalido){
       errores.push(etiqueta);
       if(el) el.classList.add('field-error');
@@ -3794,7 +3794,7 @@ function validarCampos(){
   });
   // Facebook/Instagram: el nombre siempre es obligatorio ("Sin nombre" no vale; ahí el teléfono puede ir vacío)
   if(sinNombre && telefonoOpcional()){
-    errores.push(origenEsInterno()?'Nombre de la unidad (en Interno el nombre es obligatorio: quita "Sin nombre" y escribe, por ejemplo, "Unidad 3")':'Nombre del cliente (en Facebook/Instagram el nombre es obligatorio: quita "Sin nombre" y escribe el nombre)');
+    errores.push(origenEsInterno()?'No. económico o número de unidad (en Interno es obligatorio: quita "Sin nombre" y escribe, por ejemplo, "12" o "Unidad 3")':'Nombre del cliente (en Facebook/Instagram el nombre es obligatorio: quita "Sin nombre" y escribe el nombre)');
     var elN=g('cli-nombre'); if(elN) elN.classList.add('field-error');
   }
   // Proveedor obligatorio en toda pieza que va en la cotización (no en mano de obra ni en renglones de precio fijo)
@@ -4569,6 +4569,10 @@ function actualizarTelefonoObligatorio(){
     tel.placeholder=opc?(origenEsInterno()?'Opcional (auto de la empresa)':'Opcional (Facebook/Instagram)'):'614 000 0000';
     if(opc) tel.classList.remove('field-error');
   }
+  // Interno (autos de la empresa): el campo pide el No. económico / número de unidad, no un nombre
+  var lbN=g('lbl-nombre-txt'), inN=g('cli-nombre'), esInt=origenEsInterno();
+  if(lbN) lbN.textContent=esInt?'No. económico o número de unidad':'Nombre';
+  if(inN) inN.placeholder=esInt?'Ej. 12 o Unidad 3':'Nombre del cliente';
   // En Facebook/Instagram la casilla "Sin nombre" se desactiva: el nombre se pide a fuerza
   var cbSN=g('cli-sin-nombre');
   if(cbSN){

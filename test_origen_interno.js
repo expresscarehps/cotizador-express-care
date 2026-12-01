@@ -49,6 +49,23 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ok('C2 "Sin nombre" escrito a mano se rechaza con mensaje de Interno (no de Facebook)', eN.length === 1 && /Interno/.test(eN[0]) && !/Facebook/.test(eN[0]), eN);
   set('cli-nombre', 'Unidad 3');
 
+  console.log('\n— C2. Interno: el campo Nombre pasa a "No. económico o número de unidad"');
+  base('Interno');
+  ok('C2a la etiqueta dice No. económico o número de unidad', /No\. económico o número de unidad/.test($('lbl-nombre').textContent), $('lbl-nombre').textContent);
+  ok('C2b el placeholder ya no dice "Nombre del cliente"', !/Nombre del cliente/.test($('cli-nombre').placeholder), $('cli-nombre').placeholder);
+  set('cli-nombre', '12'); tel.value = '';
+  ok('C2c un número solo ("12") se acepta como No. económico', w.validarCampos().length === 0, w.validarCampos());
+  set('cli-nombre', '');
+  const eVacio = w.validarCampos();
+  ok('C2d campo vacío: el error habla de No. económico, no de "Nombre del cliente"', eVacio.some(e => /No\. económico/.test(e)) && !eVacio.some(e => /^Nombre del cliente/.test(e)), eVacio);
+  set('cli-nombre', 'Sin nombre');
+  const eSN = w.validarCampos().filter(e => /obligatorio/.test(e));
+  ok('C2e "Sin nombre" se rechaza con el mensaje de No. económico', eSN.length === 1 && /No\. económico/.test(eSN[0]), eSN);
+  cambiarOrigen('WhatsApp'); set('cli-nombre', '12'); tel.value = '6141234567';
+  ok('C2f con otro origen la etiqueta vuelve a "Nombre"', $('lbl-nombre-txt').textContent === 'Nombre' && $('cli-nombre').placeholder === 'Nombre del cliente', $('lbl-nombre-txt').textContent);
+  ok('C2g con otro origen un nombre solo con números se sigue rechazando', w.validarCampos().some(e => /no puede ser solo números/.test(e)), w.validarCampos());
+  set('cli-nombre', 'Unidad 3');
+
   console.log('\n— D. Interno: "Ya la envié" apagado, aun con teléfono');
   base('Interno'); tel.value = '6141234567';
   w.habilitarYaLaEnvie();
