@@ -132,45 +132,6 @@ body{
   border-bottom-color:var(--val-light-blue);
 }
 
-/* ── PENDIENTES DE WHATSAPP (pestaña de solo lectura) ───── */
-.tab .pd-dot{display:none;width:9px;height:9px;border-radius:50%;margin-right:5px;background:#9ca3af}
-.tab.sem-verde .pd-dot,.tab.sem-amarillo .pd-dot,.tab.sem-rojo .pd-dot{display:inline-block}
-.tab.sem-verde .pd-dot{background:#16a34a}
-.tab.sem-amarillo .pd-dot{background:#eab308}
-.tab.sem-rojo .pd-dot{background:#dc2626}
-.tab .pd-badge{display:none;min-width:17px;padding:1px 5px;margin-left:5px;border-radius:9px;font-size:10px;font-weight:700;color:#fff;background:#16a34a;line-height:1.3}
-.tab.pd-con .pd-badge{display:inline-block}
-.tab.sem-amarillo .pd-badge{background:#eab308;color:#422006}
-.tab.sem-rojo .pd-badge{background:#dc2626}
-.pd-resumen{font-size:13px;font-weight:600;margin:4px 0}
-.pd-act{font-size:12px;color:var(--val-dark-gray);margin:2px 0 6px}
-.pd-aviso{background:#fef9c3;border:1px solid #eab308;color:#713f12;border-radius:8px;padding:8px 10px;font-size:13px;font-weight:600;margin:8px 0}
-.pd-tit{font-weight:700;font-size:13px;margin:12px 0 6px;color:var(--val-dark-blue)}
-.pd-arriba{display:none;position:fixed;right:18px;bottom:18px;width:48px;height:48px;border-radius:50%;border:none;background:var(--val-dark-blue);color:#fff;font-size:24px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3);z-index:50}
-.pd-arriba.ver{display:block}
-.pd-flecha{color:#9ca3af;font-size:11px;flex:none}
-.pd-toggle{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;font-weight:700;font-size:13px;margin:14px 0 6px;padding:8px 10px;border:1px solid #d1d5db;border-radius:8px;background:#f9fafb;color:var(--val-dark-blue);cursor:pointer}
-.pd-head,.pd-row{display:grid;grid-template-columns:2.3fr 1fr .9fr 1.8fr 1.8fr 1.8fr;gap:8px;align-items:start}
-.pd-head{font-size:11px;font-weight:700;color:var(--val-dark-gray);padding:4px 8px;border-bottom:2px solid #e5e7eb}
-.pd-row{padding:8px;border-bottom:1px solid #eee;border-left:4px solid transparent;font-size:13px;overflow-wrap:anywhere}
-.pd-row.pd-venc{background:#fef2f2;border-left-color:#dc2626}
-.pd-row.pd-nar{background:#fff7ed;border-left-color:#f97316}
-.pd-c{min-width:0}
-.pd-esp{font-weight:700}
-.pd-row.pd-venc .pd-esp{color:#b91c1c}
-.pd-row.pd-nar .pd-esp{color:#c2410c}
-.pd-tel{font-weight:700}
-.pd-tag{display:inline-block;font-size:11px;background:#eef2ff;border-radius:6px;padding:1px 6px;margin:2px 4px 0 0}
-.pd-tag.seg{background:#fef9c3}
-.pd-wa{color:var(--val-dark-blue);text-decoration:none}
-.pd-wa:hover{text-decoration:underline}
-@media (max-width:720px){
-  .pd-head{display:none}
-  .pd-row{display:block;border:1px solid #e5e7eb;border-left-width:4px;border-radius:8px;margin-bottom:8px}
-  .pd-row .pd-c[data-l]{margin-top:4px}
-  .pd-row .pd-c[data-l]::before{content:attr(data-l) ": ";font-weight:700;color:#6b7280;font-size:11px}
-}
-
 /* ── PANELES ────────────────────────────────────────────── */
 .pnl{display:none;padding:12px}
 .pnl.on{display:block}
@@ -574,7 +535,6 @@ label.chk-sin-nombre input:checked + span{color:var(--val-dark-blue);font-weight
   <button class="tab" id="tab-taller" data-t="taller">Taller</button>
   <button class="tab" id="tab-cotizacion" data-t="cotizacion">Cotización</button>
   <button class="tab" id="tab-whatsapp" data-t="whatsapp">WhatsApp</button>
-  <button class="tab" id="tab-pendientes" data-t="pendientes"><span class="pd-dot"></span>Pendientes<span class="pd-badge" id="pd-badge"></span></button>
   <button class="tab" id="tab-historial" data-t="historial">Historial</button>
   <button class="tab" id="tab-usuarios" data-t="usuarios" style="display:none">Usuarios</button>
   <button class="tab" id="tab-config" data-t="config">⚙ Config</button>
@@ -662,7 +622,7 @@ label.chk-sin-nombre input:checked + span{color:var(--val-dark-blue);font-weight
   <div class="card">
     <p class="st">Cliente</p>
     <div class="g2">
-      <div><label>Nombre <span class="req">*</span></label><input type="text" id="cli-nombre" required="" placeholder="Nombre del cliente">
+      <div><label id="lbl-nombre"><span id="lbl-nombre-txt">Nombre</span> <span class="req">*</span></label><input type="text" id="cli-nombre" required="" placeholder="Nombre del cliente">
         <label class="chk-sin-nombre"><input type="checkbox" id="cli-sin-nombre"><span>Sin nombre (solo trae teléfono)</span></label></div>
       <div><label id="lbl-tel">Teléfono (10 dígitos) <span class="req" id="req-tel">*</span></label><input type="tel" id="cli-tel" required="" oninput="this.value=normalizarTelefono(this.value)" maxlength="16" placeholder="614 000 0000" inputmode="numeric" pattern="[0-9]{10}"></div>
     </div>
@@ -766,20 +726,6 @@ label.chk-sin-nombre input:checked + span{color:var(--val-dark-blue);font-weight
       <button id="fb-mas" class="fb-btn sec" type="button" style="display:none">Mostrar más</button>
       <button id="fb-salir" class="fb-btn sec" type="button">Cerrar sesión</button>
     </div>
-  </div>
-</div>
-
-<!-- PENDIENTES DE WHATSAPP (solo lectura: los datos los escribe n8n en Firestore) -->
-<div id="p-pendientes" class="pnl">
-  <div class="card">
-    <p class="st">Pendientes de WhatsApp</p>
-    <div id="pd-cab"></div>
-    <div id="pd-aviso" class="pd-aviso" style="display:none"></div>
-    <p id="pd-msg" class="hint"></p>
-    <div id="pd-nuevos"></div>
-    <div id="pd-atrasados"></div>
-    <div id="pd-avisos" style="display:none"></div>
-    <button type="button" class="pd-arriba" id="pd-arriba" title="Subir al inicio" aria-label="Subir al inicio">↑</button>
   </div>
 </div>
 
@@ -1142,7 +1088,7 @@ var MODO_PRUEBA = (typeof window!=='undefined' && window.location && /[?&]test=1
 // Se detecta por el nombre del archivo: en dev, el aviso real a GHL pide confirmación explícita
 // (para no etiquetar clientes reales por accidente). También viaja en el aviso como "fuente".
 var ES_DEV = (typeof window!=='undefined' && window.location && /dev\.html?$/i.test(window.location.pathname||''));
-var VERSION_PAGINA = 'prod 2026-11-30 Origen: nuevas opciones Flotillas e Interno (autos de la empresa); prod 2026-11-27 Suspensión: 5% de descuento automático en la mano de obra de amortiguadores cuando la cotización lleva exactamente 2 delanteros y 2 traseros (con leyenda en WhatsApp y PDF); prod 2026-11-25 Afinación con dos opciones de bujías (total por opción); márgenes: filtros 30% y bujías 25%; prod 2026-11-25 lista de precios VEGA 24-nov-2026 (1,370 llantas; demanda por marca recalculada; VEGA sin existencia sigue como referencia de precio de Chavitar con nota al asesor); prod 2026-11-23 pestana Pendientes de WhatsApp (solo lectura; lee de Firestore pendientes/actual; numerito y semaforo en la pestana; aviso de lista vieja a los 20 min); prod 2026-11-23 rectificado de frenos con precio fijo automatico (gratis con balatas delanteras y traseras; por pieza con un solo eje; tarjeta en Config solo administrador); prod 2026-11-19 Chavitar como 4o proveedor de llantas (1,464 llantas; equivalentes con Servillantas/VEGA; comprar en CHAV/SERV/VEGA); prod 2026-11-13 buscador de medidas: ignora la P inicial y ZR=R; frenos con dos opciones de balatas (Opción 1 alto rendimiento (cerámica) / Opción 2 convencionales (semi metálicas)); candado de No. de parte; catalogo Servillantas 24-sep-2026, VEGA 24-nov-2026, AYALA noviembre 2026';
+var VERSION_PAGINA = 'prod 2026-12-01 En Interno el campo Nombre pasa a «No. económico o número de unidad» (acepta solo números); prod 2026-12-01 Se quitó la pestaña Pendientes (la revisión en vivo de n8n quedó apagada); prod 2026-12-01 Origen Interno: teléfono opcional y sin aviso a GHL (botón «Ya la envié» apagado); prod 2026-11-30 Origen: nuevas opciones Flotillas e Interno (autos de la empresa); prod 2026-11-27 Suspensión: 5% de descuento automático en la mano de obra de amortiguadores cuando la cotización lleva exactamente 2 delanteros y 2 traseros (con leyenda en WhatsApp y PDF); prod 2026-11-25 Afinación con dos opciones de bujías (total por opción); márgenes: filtros 30% y bujías 25%; prod 2026-11-25 lista de precios VEGA 24-nov-2026 (1,370 llantas; demanda por marca recalculada; VEGA sin existencia sigue como referencia de precio de Chavitar con nota al asesor); prod 2026-11-23 pestana Pendientes de WhatsApp (solo lectura; lee de Firestore pendientes/actual; numerito y semaforo en la pestana; aviso de lista vieja a los 20 min); prod 2026-11-23 rectificado de frenos con precio fijo automatico (gratis con balatas delanteras y traseras; por pieza con un solo eje; tarjeta en Config solo administrador); prod 2026-11-19 Chavitar como 4o proveedor de llantas (1,464 llantas; equivalentes con Servillantas/VEGA; comprar en CHAV/SERV/VEGA); prod 2026-11-13 buscador de medidas: ignora la P inicial y ZR=R; frenos con dos opciones de balatas (Opción 1 alto rendimiento (cerámica) / Opción 2 convencionales (semi metálicas)); candado de No. de parte; catalogo Servillantas 24-sep-2026, VEGA 24-nov-2026, AYALA noviembre 2026';
 
 var RIN = {
   'a': {mon:85,  bal:80,  piv:20, h:'Montaje $85 - Balanceo $80 - Pivote $20 por llanta'},
@@ -1416,7 +1362,6 @@ function setTab(tabId) {
   if (btn) btn.classList.add('on');
   if (panel) panel.classList.add('on');
   if(tabId === 'config'){ renderConfigTarifas(); provRenderAdmin(); margenRenderAdmin(); }
-  if(tabId === 'pendientes'){ try{ pendRefrescar(); }catch(e){} }
 }
 
 function setPago(p) {
@@ -2669,274 +2614,6 @@ function rectConectar(api, perfil){
     }catch(e){ rectRecibir(null); }
   } else { rectRecibir(null); }
 }
-// ════ PENDIENTES DE WHATSAPP ═══════════════════════════════════════════════
-// Pestaña de SOLO LECTURA. n8n calcula la lista y la escribe en Firestore (pendientes/actual; en dev
-// y con ?test=1: pendientes_prueba/actual); aquí solo se lee y se pinta. Nada de esto escribe en ningún lado.
-var ATRASADO_HORAS = 48;       // de aquí en adelante la fila pasa a "Atrasados" (no cuenta en numerito ni semáforo)
-var SEMAFORO_AMARILLO = 5;     // N de "nuevos y de hoy" desde el que el semáforo pasa a amarillo
-var SEMAFORO_ROJO = 10;        // N desde el que pasa a rojo (también es rojo si alguno ya venció)
-var PEND_INTERVALO_MS = 30000; // cada cuánto se recalculan las esperas (sin volver a pedir datos)
-var LISTA_VIEJA_MIN = 20;      // minutos sin que n8n actualice la lista (en horario de atención) para mostrar el aviso amarillo
-var PEND_API=null, PEND_PERFIL=null, PEND_STOP=null, PEND_TIMER=null;
-var PEND_ESTADO='cargando';    // cargando | sin-sesion | sin-doc | error | error-filas | ok
-var PEND_ERROR='';
-var PEND_DOC=null;             // { actualizado, actualizadoMs, filas:[...] }
-var PEND_ATRASADOS_ABIERTO=false;
-var PEND_NUEVOS_ABIERTO=true;
-// Solo en dev: ?ahora=2026-11-23T10:00:00-06:00 simula la hora para probar los colores y el semáforo
-var PEND_AHORA_OFFSET=(function(){
-  try{
-    if(!ES_DEV) return 0;
-    var m=/[?&]ahora=([^&]+)/.exec(window.location.search||''); if(!m) return 0;
-    var t=Date.parse(decodeURIComponent(m[1]));
-    return isNaN(t)?0:(t-Date.now());
-  }catch(e){ return 0; }
-})();
-function pendAhora(){ return Date.now()+PEND_AHORA_OFFSET; }
-function pendDocId(){ return 'actual'; }
-function pendCol(){ return (MODO_PRUEBA||ES_DEV)?'pendientes_prueba':'pendientes'; }
-function pendEsc(s){
-  return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-}
-function pendTxt(v,max){
-  if(v==null||typeof v==='object') return '';
-  var s=String(v); max=max||600;
-  return s.length>max?s.slice(0,max):s;
-}
-function pendNum(v){
-  if(v===null||v===undefined||v===''||typeof v==='boolean') return null;
-  var n=Number(v);
-  return (isNaN(n)||!isFinite(n))?null:n;
-}
-function pendP2(n){ return (n<10?'0':'')+n; }
-function pendLocal(ms){ return new Date(ms-6*3600000); }   // Chihuahua = UTC-6 fijo; se leen con getUTC*
-function pendHora(ms){ var d=pendLocal(ms); return pendP2(d.getUTCHours())+':'+pendP2(d.getUTCMinutes()); }
-function pendFechaHora(ms){
-  var d=pendLocal(ms), h=d.getUTCHours(), h12=h%12; if(h12===0) h12=12;
-  return pendP2(d.getUTCDate())+'/'+pendP2(d.getUTCMonth()+1)+' '+pendP2(h12)+':'+pendP2(d.getUTCMinutes())+' '+(h>=12?'p. m.':'a. m.');
-}
-// Horario de atención: L-V 9:00-18:00, sábado 9:00-14:00, domingo cerrado. Devuelve null si ahora está cerrado.
-function pendEnHorario(ms){
-  var d=pendLocal(ms), w=d.getUTCDay();
-  if(w===0) return null;
-  var abre=540, cierra=(w===6)?840:1080, m=d.getUTCHours()*60+d.getUTCMinutes();
-  return (m>=abre&&m<cierra)?{abre:abre,min:m}:null;
-}
-function pendWaValido(u){ return /^https:\/\/wa\.me\/[A-Za-z0-9?=&%._+-]*$/.test(u||''); }
-// Toma una fila del documento y deja solo los campos que conoce (los demás se ignoran sin error)
-function pendNormalizar(r){
-  if(!r||typeof r!=='object'||Array.isArray(r)) return null;
-  var fh=(r.fh===true||r.fh==='true');
-  var esc_=pendNum(r.escribioMs), des=pendNum(r.desdeMs);
-  if(des==null) des=esc_;
-  var lim=pendNum(r.limiteMin); if(lim==null||lim<=0) lim=fh?20:45;
-  var wa=pendTxt(r.wa,200);
-  return {
-    id:pendTxt(r.id,80), nombre:pendTxt(r.nombre,120), telefono:pendTxt(r.telefono,40),
-    wa:pendWaValido(wa)?wa:'',
-    escribioMs:esc_, desdeMs:des, limiteMin:lim, fh:fh,
-    tipo:(r.tipo==='seguimiento')?'seguimiento':'sin_atender',
-    cotizada:pendTxt(r.cotizada,10), diasCot:pendNum(r.diasCot),
-    volvio:(r.volvio===true||r.volvio==='true'),
-    pidio:pendTxt(r.pidio), respondido:pendTxt(r.respondido), falta:pendTxt(r.falta), anuncio:pendTxt(r.anuncio,120)
-  };
-}
-function pendCalc(f,now){
-  var futuro=(f.desdeMs!=null&&now<f.desdeMs);
-  var min=(f.desdeMs==null||futuro)?0:Math.max(0,Math.floor((now-f.desdeMs)/60000));
-  var vencido=(!futuro&&f.desdeMs!=null&&min>=f.limiteMin);
-  var naranja=(!futuro&&!vencido&&f.desdeMs!=null&&min>=f.limiteMin/2);
-  var atrasado=(f.desdeMs!=null&&((now-f.desdeMs)/3600000)>=ATRASADO_HORAS);
-  return {futuro:futuro,min:min,vencido:vencido,naranja:naranja,atrasado:atrasado};
-}
-// Separa en "nuevos y de hoy" y "atrasados" y saca los totales. Es lo que alimenta lista, numerito y semáforo.
-function pendResumen(now){
-  if(PEND_ESTADO!=='ok'||!PEND_DOC) return null;
-  var nuevos=[], atras=[];
-  PEND_DOC.filas.forEach(function(f){
-    var c=pendCalc(f,now), it={f:f,c:c};
-    (c.atrasado?atras:nuevos).push(it);
-  });
-  function ord(a,b){
-    if(a.f.fh!==b.f.fh) return a.f.fh?-1:1;
-    var x=(a.f.desdeMs==null?Infinity:a.f.desdeMs), y=(b.f.desdeMs==null?Infinity:b.f.desdeMs);
-    return x-y;
-  }
-  nuevos.sort(ord);
-  atras.sort(function(a,b){ return (a.f.desdeMs||0)-(b.f.desdeMs||0); });
-  return {
-    nuevos:nuevos, atrasados:atras, total:nuevos.length,
-    vencidos:nuevos.filter(function(i){return i.c.vencido;}).length,
-    fh:nuevos.filter(function(i){return i.f.fh;}).length,
-    seguimientos:nuevos.filter(function(i){return i.f.tipo==='seguimiento';}).length
-  };
-}
-// Verde / amarillo / rojo. Gana el peor color; los atrasados no lo mueven.
-function pendSemaforo(res){
-  if(!res) return null;
-  if(res.total>=SEMAFORO_ROJO||res.vencidos>0) return 'rojo';
-  if(res.total>=SEMAFORO_AMARILLO) return 'amarillo';
-  return 'verde';
-}
-// Aviso amarillo de "lista vieja": solo en horario de atención, 30 min después de abrir y con más de 45 min sin actualizar
-function pendListaVieja(now){
-  if(PEND_ESTADO!=='ok'||!PEND_DOC||PEND_DOC.actualizadoMs==null) return '';
-  var h=pendEnHorario(now);
-  if(!h||(h.min-h.abre)<=30) return '';
-  if((now-PEND_DOC.actualizadoMs)<=LISTA_VIEJA_MIN*60000) return '';
-  return 'La lista no se actualiza desde las '+pendHora(PEND_DOC.actualizadoMs)+'. Avísale a Carlos';
-}
-function pendDur(m){
-  if(m<60) return m+' min';
-  var h=Math.floor(m/60);
-  if(h<24){ var r=m%60; return h+' h'+(r?' '+r+' min':''); }
-  var d=Math.floor(h/24), rh=h%24;
-  return d+' d'+(rh?' '+rh+' h':'');
-}
-function pendDeMsCot(f){
-  var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(f.cotizada||'');
-  var t='🟡 Seguimiento';
-  if(m) t+=' · cotizada '+m[3]+'/'+m[2];
-  if(f.diasCot!=null) t+=' ('+(f.diasCot<=0?'hoy':'hace '+f.diasCot+(f.diasCot===1?' día':' días'))+')';
-  return t;
-}
-function pendFilaHtml(it){
-  var f=it.f, c=it.c;
-  var clase='pd-row'+(c.vencido?' pd-venc':(c.naranja?' pd-nar':''));
-  var cli='<b>'+pendEsc(f.nombre||'Sin nombre')+'</b>';
-  if(f.telefono) cli+=' <b class="pd-tel">'+pendEsc(f.telefono)+'</b>';
-  if(f.wa) cli='<a class="pd-wa" href="'+pendEsc(f.wa)+'" target="_blank" rel="noopener" title="Abrir en WhatsApp">'+cli+'</a>';
-  var tags='';
-  if(f.tipo==='seguimiento') tags+='<span class="pd-tag seg">'+pendEsc(pendDeMsCot(f))+'</span>';
-  if(f.fh) tags+='<span class="pd-tag">🌙 fuera de horario</span>';
-  if(f.volvio) tags+='<span class="pd-tag">⚠️ Volvió a escribir</span>';
-  if(f.anuncio) tags+='<span class="pd-tag">'+pendEsc(f.anuncio)+'</span>';
-  var esp=c.futuro?('Abre a las '+pendHora(f.desdeMs)):(f.desdeMs==null?'—':pendDur(c.min));
-  function v(s){ return s?pendEsc(s):'—'; }
-  return '<div class="'+clase+'">'+
-    '<div class="pd-c pd-cli">'+cli+(tags?'<div>'+tags+'</div>':'')+'</div>'+
-    '<div class="pd-c" data-l="Escribió">'+(f.escribioMs!=null?pendEsc(pendFechaHora(f.escribioMs)):'—')+'</div>'+
-    '<div class="pd-c pd-esp" data-l="Espera">'+pendEsc(esp)+'</div>'+
-    '<div class="pd-c" data-l="Qué pidió">'+v(f.pidio)+'</div>'+
-    '<div class="pd-c" data-l="Ya se le respondió">'+v(f.respondido)+'</div>'+
-    '<div class="pd-c" data-l="Qué falta">'+v(f.falta)+'</div>'+
-  '</div>';
-}
-var PEND_ENCABEZADO='<div class="pd-head"><div>Cliente</div><div>Escribió</div><div>Espera</div><div>Qué pidió</div><div>Ya se le respondió</div><div>Qué falta</div></div>';
-// Una sección de renglones. Las secciones futuras (p. ej. "avisos" del bot) pueden usar esta misma función.
-function pendSeccionHtml(items){ return PEND_ENCABEZADO+items.map(pendFilaHtml).join(''); }
-function pendPintarBoton(res){
-  var b=document.getElementById('tab-pendientes'); if(!b) return;
-  var sem=pendSemaforo(res);
-  b.classList.remove('sem-verde','sem-amarillo','sem-rojo','pd-con');
-  var bad=document.getElementById('pd-badge');
-  if(sem){
-    b.classList.add('sem-'+sem);
-    if(res.total>0) b.classList.add('pd-con');
-    if(bad) bad.textContent=String(res.total);
-    b.setAttribute('aria-label','Pendientes: '+res.total+' · semáforo '+sem);
-    b.title='Pendientes: '+sem+' ('+res.total+')';
-  } else {
-    if(bad) bad.textContent='';
-    b.setAttribute('aria-label','Pendientes'); b.title='Pendientes';
-  }
-}
-// Botón redondo para volver al inicio de la página: solo aparece cuando ya se bajó un buen tramo
-function pendFlecha(){
-  var b=document.getElementById('pd-arriba'); if(!b) return;
-  var y=window.pageYOffset||(document.documentElement&&document.documentElement.scrollTop)||0;
-  if(y>300) b.classList.add('ver'); else b.classList.remove('ver');
-}
-function pendRefrescar(){
-  var now=pendAhora();
-  var res=pendResumen(now);
-  pendPintarBoton(res);
-  var cab=document.getElementById('pd-cab'), av=document.getElementById('pd-aviso'), msg=document.getElementById('pd-msg'),
-      nu=document.getElementById('pd-nuevos'), at=document.getElementById('pd-atrasados');
-  if(!cab||!av||!msg||!nu||!at) return;
-  var texto='', cabH='', secNu='', secAt='', aviso='';
-  if(PEND_ESTADO==='sin-sesion') texto='Inicia sesión (pestaña Historial) para ver los pendientes.';
-  else if(PEND_ESTADO==='cargando') texto='Cargando pendientes…';
-  else if(PEND_ESTADO==='sin-doc') texto='Todavía no hay datos de pendientes.';
-  else if(PEND_ESTADO==='error') texto='No se pudieron leer los pendientes: '+PEND_ERROR+' Avísale a Carlos.';
-  else if(PEND_ESTADO==='error-filas') texto='No se pudo leer la lista de pendientes (los datos llegaron en un formato que no se entiende). Avísale a Carlos.';
-  else if(res){
-    var d=PEND_DOC;
-    if(d.actualizadoMs!=null){
-      cabH+='<div class="pd-act">Actualizado hace '+pendEsc(pendDur(Math.max(0,Math.floor((now-d.actualizadoMs)/60000))))+' ('+pendEsc(pendHora(d.actualizadoMs))+')</div>';
-    } else if(d.actualizado){
-      cabH+='<div class="pd-act">Actualizado: '+pendEsc(d.actualizado)+'</div>';
-    }
-    cabH+='<div class="pd-resumen">'+res.total+' pendientes · '+res.vencidos+' vencidos · '+res.fh+' fuera de horario · '+res.seguimientos+' seguimientos</div>';
-    aviso=pendListaVieja(now);
-    if(res.total>0){
-      secNu='<button type="button" class="pd-toggle" id="pd-toggle-nuevos" aria-expanded="'+(PEND_NUEVOS_ABIERTO?'true':'false')+'"><span>Nuevos y de hoy ('+res.total+')</span><span class="pd-flecha">'+(PEND_NUEVOS_ABIERTO?'▲':'▼')+'</span></button>'+
-        (PEND_NUEVOS_ABIERTO?pendSeccionHtml(res.nuevos):'');
-    } else {
-      texto=res.atrasados.length?'✅ No hay pendientes nuevos ni de hoy.':'✅ No hay pendientes';
-    }
-    if(res.atrasados.length){
-      secAt='<button type="button" class="pd-toggle" id="pd-toggle" aria-expanded="'+(PEND_ATRASADOS_ABIERTO?'true':'false')+'"><span>Atrasados ('+res.atrasados.length+')</span><span class="pd-flecha">'+(PEND_ATRASADOS_ABIERTO?'▲':'▼')+'</span></button>'+
-        (PEND_ATRASADOS_ABIERTO?pendSeccionHtml(res.atrasados):'');
-    }
-  }
-  cab.innerHTML=cabH;
-  av.style.display=aviso?'':'none'; av.textContent=aviso;
-  msg.textContent=texto; msg.style.display=texto?'':'none';
-  nu.innerHTML=secNu; at.innerHTML=secAt;
-  pendFlecha();
-}
-// Documento que llega de Firestore (o null si aún no existe). `filas` viene como TEXTO con un JSON dentro.
-function pendRecibir(data){
-  PEND_ERROR='';
-  if(!data||typeof data!=='object'){ PEND_ESTADO='sin-doc'; PEND_DOC=null; pendRefrescar(); return; }
-  var filas=data.filas, ok=true;
-  try{
-    if(typeof filas==='string') filas=JSON.parse(filas||'[]');
-    if(!Array.isArray(filas)) ok=false;
-  }catch(e){ ok=false; }
-  if(!ok){ PEND_ESTADO='error-filas'; PEND_DOC=null; pendRefrescar(); return; }
-  var ms=pendNum(data.actualizadoMs);
-  if(ms==null){ var t=Date.parse(pendTxt(data.actualizado,40)); ms=isNaN(t)?null:t; }
-  PEND_DOC={ actualizado:pendTxt(data.actualizado,40), actualizadoMs:ms, filas:filas.map(pendNormalizar).filter(Boolean) };
-  PEND_ESTADO='ok';
-  pendRefrescar();
-}
-// La conecta el módulo de Firebase cuando hay sesión con acceso: api = null si no hay sesión
-function pendConectar(api, perfil){
-  if(PEND_STOP){ try{PEND_STOP();}catch(e){} PEND_STOP=null; }
-  if(PEND_TIMER){ clearInterval(PEND_TIMER); PEND_TIMER=null; }
-  PEND_API=api||null; PEND_PERFIL=(api&&perfil)?perfil:null;
-  PEND_DOC=null; PEND_ERROR='';
-  if(PEND_API && PEND_PERFIL && PEND_API.pendEscuchar){
-    PEND_ESTADO='cargando'; pendRefrescar();
-    try{
-      PEND_STOP=PEND_API.pendEscuchar(pendCol(), pendDocId(), pendRecibir, function(msg){
-        PEND_ESTADO='error'; PEND_DOC=null; PEND_ERROR=String(msg||'error de conexión'); pendRefrescar();
-      });
-      PEND_TIMER=setInterval(pendRefrescar, PEND_INTERVALO_MS);
-    }catch(e){ PEND_ESTADO='error'; PEND_ERROR='no se pudo abrir la lectura'; pendRefrescar(); }
-  } else { PEND_ESTADO='sin-sesion'; pendRefrescar(); }
-}
-(function(){
-  // Un solo manejador para plegar/desplegar "Nuevos y de hoy" y "Atrasados", y para el botón de subir (los renglones se vuelven a pintar cada 30 s)
-  function enganchar(){
-    var p=document.getElementById('p-pendientes');
-    if(!p||p.getAttribute('data-pd')) return;
-    p.setAttribute('data-pd','1');
-    p.addEventListener('click',function(ev){
-      var t=ev.target; while(t&&t!==p&&t.id!=='pd-toggle'&&t.id!=='pd-toggle-nuevos'&&t.id!=='pd-arriba') t=t.parentNode;
-      if(!t||t===p) return;
-      if(t.id==='pd-toggle'){ PEND_ATRASADOS_ABIERTO=!PEND_ATRASADOS_ABIERTO; pendRefrescar(); }
-      else if(t.id==='pd-toggle-nuevos'){ PEND_NUEVOS_ABIERTO=!PEND_NUEVOS_ABIERTO; pendRefrescar(); }
-      else if(t.id==='pd-arriba'){ try{ window.scrollTo({top:0,behavior:'smooth'}); }catch(e){ window.scrollTo(0,0); } }
-    });
-    window.addEventListener('scroll',pendFlecha,{passive:true});
-    pendRefrescar();
-  }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',enganchar); else enganchar();
-})();
-
 function rectRenderAdmin(){
   var card=document.getElementById('rect-admin'), cont=document.getElementById('rect-admin-campos');
   if(!card||!cont) return;
@@ -4099,7 +3776,7 @@ function validarCampos(){
     var cilNum = esCil ? parseInt(val) : 0;
     var anioNum = esAnio ? parseInt(val) : 0;
     var invalido = !val || val==='-' || val==='0' || val==='--' || /^[-\s0]+$/.test(val) || (['v-marca','v-modelo'].indexOf(c.id)>=0 && val.length<2) || (esCil && (isNaN(cilNum)||cilNum<2||cilNum>16)) || (esAnio && (isNaN(anioNum)||val.length!==4||!/^(19|20)/.test(val)));
-    var etiqueta=c.label;
+    var etiqueta=(c.id==='cli-nombre' && origenEsInterno())?'No. económico o número de unidad':c.label;
     var telOpcional = c.id==='cli-tel' && telefonoOpcional() && !val;   // Facebook/Instagram: el teléfono puede ir vacío
     if(soloLlantas && (c.id==='v-modelo'||c.id==='v-anio'||c.id==='v-cil')) invalido=false;
     // "SOLO LLANTAS" en una cotización con servicios de taller: se necesita el vehículo real
@@ -4109,7 +3786,7 @@ function validarCampos(){
     else if(c.id==='cli-tel' && !/^[0-9]{10}$/.test(val)){ invalido=true; if(val) etiqueta='Teléfono del cliente (deben ser exactamente 10 dígitos)'; }
     if(c.id==='cli-tel' && /^[0-9]{10}$/.test(val) && telefonoFalso(val)){ invalido=true; etiqueta='Teléfono del cliente (ese número parece inventado, como 6140000000: pide el teléfono real del cliente)'; }
     // Nombre: no puede ser solo números (un teléfono no es un nombre). Sin nombre => casilla "Sin nombre".
-    if(c.id==='cli-nombre' && !sinNombre && val && /^[0-9\s+()\-.]+$/.test(val)){ invalido=true; etiqueta='Nombre del cliente (no puede ser solo números; si no trae nombre marca "Sin nombre")'; }
+    if(c.id==='cli-nombre' && !sinNombre && !origenEsInterno() && val && /^[0-9\s+()\-.]+$/.test(val)){ invalido=true; etiqueta='Nombre del cliente (no puede ser solo números; si no trae nombre marca "Sin nombre")'; }
     if(invalido){
       errores.push(etiqueta);
       if(el) el.classList.add('field-error');
@@ -4117,7 +3794,7 @@ function validarCampos(){
   });
   // Facebook/Instagram: el nombre siempre es obligatorio ("Sin nombre" no vale; ahí el teléfono puede ir vacío)
   if(sinNombre && telefonoOpcional()){
-    errores.push('Nombre del cliente (en Facebook/Instagram el nombre es obligatorio: quita "Sin nombre" y escribe el nombre)');
+    errores.push(origenEsInterno()?'No. económico o número de unidad (en Interno es obligatorio: quita "Sin nombre" y escribe, por ejemplo, "12" o "Unidad 3")':'Nombre del cliente (en Facebook/Instagram el nombre es obligatorio: quita "Sin nombre" y escribe el nombre)');
     var elN=g('cli-nombre'); if(elN) elN.classList.add('field-error');
   }
   // Proveedor obligatorio en toda pieza que va en la cotización (no en mano de obra ni en renglones de precio fijo)
@@ -4728,6 +4405,7 @@ function habilitarYaLaEnvie(){
     bye.disabled=true;bye.classList.remove('enabled');bye.classList.add('done');bye.textContent='✅ Aviso ya enviado';
     return;
   }
+  if(bye && origenEsInterno()){bye.disabled=true;bye.classList.remove('enabled','done');bye.textContent='✅ Ya la envié (Interno: no se avisa a GHL)';return;}
   if(bye && !v('cli-tel')){bye.disabled=true;bye.classList.remove('enabled','done');bye.textContent='✅ Ya la envié (sin teléfono, no se avisa)';return;}
   if(bye){bye.disabled=false;bye.classList.add('enabled');bye.classList.remove('done');bye.textContent='✅ Ya la envié';}
 }
@@ -4773,6 +4451,7 @@ function yaLaEnvie(){
   var btn=g('btn-ya-envie');
   if(!btn || btn.disabled) return;
   if(!v('cli-tel')) return;   // sin teléfono no hay a quién avisar en GHL
+  if(origenEsInterno()) return;   // Interno (autos de la empresa) no se registra en GHL
   // El aviso lleva el Ref del texto que se copió; si la cotización cambió después, hay que copiar de nuevo.
   if(refCopiado && refCopiado!==refVigente){
     alert('La cotización cambió después de copiarla.\n\nPresiona "Copiar para WhatsApp" otra vez y después "Ya la envié".');
@@ -4875,7 +4554,8 @@ function normalizarTelefono(txt){
 // después de la lada (6140000000, 1230000000, 6145555555), todos los dígitos iguales (1111111111),
 // o secuencias típicas (1234567890, 0123456789, 9876543210). No toca números reales.
 // Origenes donde el cliente no da su teléfono (llegan por mensaje directo): el teléfono es opcional.
-var ORIGENES_SIN_TELEFONO=['Facebook','Instagram'];
+var ORIGENES_SIN_TELEFONO=['Facebook','Instagram','Interno'];   // Interno = autos de la empresa: sin teléfono y sin aviso a GHL
+function origenEsInterno(){ var o=g('cli-origen'); return !!o && o.value==='Interno'; }
 function telefonoOpcional(){
   var o=g('cli-origen');
   return !!o && ORIGENES_SIN_TELEFONO.indexOf(o.value)>=0;
@@ -4886,9 +4566,13 @@ function actualizarTelefonoObligatorio(){
   if(req) req.style.display=opc?'none':'';
   if(tel){
     tel.required=!opc;
-    tel.placeholder=opc?'Opcional (Facebook/Instagram)':'614 000 0000';
+    tel.placeholder=opc?(origenEsInterno()?'Opcional (auto de la empresa)':'Opcional (Facebook/Instagram)'):'614 000 0000';
     if(opc) tel.classList.remove('field-error');
   }
+  // Interno (autos de la empresa): el campo pide el No. económico / número de unidad, no un nombre
+  var lbN=g('lbl-nombre-txt'), inN=g('cli-nombre'), esInt=origenEsInterno();
+  if(lbN) lbN.textContent=esInt?'No. económico o número de unidad':'Nombre';
+  if(inN) inN.placeholder=esInt?'Ej. 12 o Unidad 3':'Nombre del cliente';
   // En Facebook/Instagram la casilla "Sin nombre" se desactiva: el nombre se pide a fuerza
   var cbSN=g('cli-sin-nombre');
   if(cbSN){
@@ -5582,7 +5266,6 @@ window.addEventListener('load',function(){
     try{ if(typeof provConectar==='function') provConectar(perfil?api:null, perfil); }catch(e){}
     try{ if(typeof margenConectar==='function') margenConectar(perfil?api:null, perfil); }catch(e){}
     try{ if(typeof rectConectar==='function') rectConectar(perfil?api:null, perfil); }catch(e){}
-    try{ if(typeof pendConectar==='function') pendConectar(perfil?api:null, perfil); }catch(e){}
     try{ if(typeof chavBalConectar==='function') chavBalConectar(perfil?api:null, perfil); }catch(e){}
     try{ if(typeof borrNubeConectar==='function') borrNubeConectar(perfil?api:null, perfil); }catch(e){}
     pintarEstado();
@@ -5708,10 +5391,6 @@ window.addEventListener('load',function(){
         },
         rectGuardar:function(id,valores,por){
           return fs.setDoc(fs.doc(db,COL_TARIFAS,id),Object.assign({},valores,{actualizado:fechaISOChihuahua(),por:por}));
-        },
-        // Pendientes de WhatsApp (solo lectura): colección "pendientes" ("pendientes_prueba" en dev y con ?test=1), documento "actual"
-        pendEscuchar:function(col,id,cb,errcb){
-          return fs.onSnapshot(fs.doc(db,col,id),function(sn){ cb(sn.exists()?sn.data():null); },function(e){ errcb(errorLegible(e)); });
         },
         // Borradores compartidos (colección "borradores"; "borradores_prueba" en dev con ?borradoresfb=1)
         borrEscuchar:function(col,cb,errcb){
