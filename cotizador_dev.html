@@ -1142,7 +1142,7 @@ var MODO_PRUEBA = (typeof window!=='undefined' && window.location && /[?&]test=1
 // Se detecta por el nombre del archivo: en dev, el aviso real a GHL pide confirmación explícita
 // (para no etiquetar clientes reales por accidente). También viaja en el aviso como "fuente".
 var ES_DEV = (typeof window!=='undefined' && window.location && /dev\.html?$/i.test(window.location.pathname||''));
-var VERSION_PAGINA = 'dev 2026-11-30 Origen: nuevas opciones Flotillas e Interno (autos de la empresa); dev 2026-11-27 Suspensión: 5% de descuento automático en la mano de obra de amortiguadores cuando la cotización lleva exactamente 2 delanteros y 2 traseros (con leyenda en WhatsApp y PDF); dev 2026-11-25 Afinación con dos opciones de bujías (total por opción); márgenes: filtros 30% y bujías 25%; dev 2026-11-25 lista de precios VEGA 24-nov-2026 (1,370 llantas; demanda por marca recalculada; VEGA sin existencia sigue como referencia de precio de Chavitar con nota al asesor); dev 2026-11-23 pestana Pendientes de WhatsApp (solo lectura; lee de Firestore pendientes_prueba/actual; numerito y semaforo en la pestana; aviso de lista vieja a los 20 min); dev 2026-11-23 rectificado de frenos con precio fijo automatico (gratis con balatas delanteras y traseras; por pieza con un solo eje; tarjeta en Config solo administrador); dev 2026-11-19 Chavitar como 4o proveedor de llantas (1,464 llantas; equivalentes con Servillantas/VEGA; comprar en CHAV/SERV/VEGA); dev 2026-11-13 buscador de medidas: ignora la P inicial y ZR=R; frenos con dos opciones de balatas (Opción 1 alto rendimiento (cerámica) / Opción 2 convencionales (semi metálicas)); candado de No. de parte; catalogo Servillantas 24-sep-2026, VEGA 24-nov-2026, AYALA noviembre 2026';
+var VERSION_PAGINA = 'dev 2026-12-01 Origen Interno: teléfono opcional y sin aviso a GHL (botón «Ya la envié» apagado); dev 2026-11-30 Origen: nuevas opciones Flotillas e Interno (autos de la empresa); dev 2026-11-27 Suspensión: 5% de descuento automático en la mano de obra de amortiguadores cuando la cotización lleva exactamente 2 delanteros y 2 traseros (con leyenda en WhatsApp y PDF); dev 2026-11-25 Afinación con dos opciones de bujías (total por opción); márgenes: filtros 30% y bujías 25%; dev 2026-11-25 lista de precios VEGA 24-nov-2026 (1,370 llantas; demanda por marca recalculada; VEGA sin existencia sigue como referencia de precio de Chavitar con nota al asesor); dev 2026-11-23 pestana Pendientes de WhatsApp (solo lectura; lee de Firestore pendientes_prueba/actual; numerito y semaforo en la pestana; aviso de lista vieja a los 20 min); dev 2026-11-23 rectificado de frenos con precio fijo automatico (gratis con balatas delanteras y traseras; por pieza con un solo eje; tarjeta en Config solo administrador); dev 2026-11-19 Chavitar como 4o proveedor de llantas (1,464 llantas; equivalentes con Servillantas/VEGA; comprar en CHAV/SERV/VEGA); dev 2026-11-13 buscador de medidas: ignora la P inicial y ZR=R; frenos con dos opciones de balatas (Opción 1 alto rendimiento (cerámica) / Opción 2 convencionales (semi metálicas)); candado de No. de parte; catalogo Servillantas 24-sep-2026, VEGA 24-nov-2026, AYALA noviembre 2026';
 
 var RIN = {
   'a': {mon:85,  bal:80,  piv:20, h:'Montaje $85 - Balanceo $80 - Pivote $20 por llanta'},
@@ -4117,7 +4117,7 @@ function validarCampos(){
   });
   // Facebook/Instagram: el nombre siempre es obligatorio ("Sin nombre" no vale; ahí el teléfono puede ir vacío)
   if(sinNombre && telefonoOpcional()){
-    errores.push('Nombre del cliente (en Facebook/Instagram el nombre es obligatorio: quita "Sin nombre" y escribe el nombre)');
+    errores.push(origenEsInterno()?'Nombre de la unidad (en Interno el nombre es obligatorio: quita "Sin nombre" y escribe, por ejemplo, "Unidad 3")':'Nombre del cliente (en Facebook/Instagram el nombre es obligatorio: quita "Sin nombre" y escribe el nombre)');
     var elN=g('cli-nombre'); if(elN) elN.classList.add('field-error');
   }
   // Proveedor obligatorio en toda pieza que va en la cotización (no en mano de obra ni en renglones de precio fijo)
@@ -4728,6 +4728,7 @@ function habilitarYaLaEnvie(){
     bye.disabled=true;bye.classList.remove('enabled');bye.classList.add('done');bye.textContent='✅ Aviso ya enviado';
     return;
   }
+  if(bye && origenEsInterno()){bye.disabled=true;bye.classList.remove('enabled','done');bye.textContent='✅ Ya la envié (Interno: no se avisa a GHL)';return;}
   if(bye && !v('cli-tel')){bye.disabled=true;bye.classList.remove('enabled','done');bye.textContent='✅ Ya la envié (sin teléfono, no se avisa)';return;}
   if(bye){bye.disabled=false;bye.classList.add('enabled');bye.classList.remove('done');bye.textContent='✅ Ya la envié';}
 }
@@ -4773,6 +4774,7 @@ function yaLaEnvie(){
   var btn=g('btn-ya-envie');
   if(!btn || btn.disabled) return;
   if(!v('cli-tel')) return;   // sin teléfono no hay a quién avisar en GHL
+  if(origenEsInterno()) return;   // Interno (autos de la empresa) no se registra en GHL
   // El aviso lleva el Ref del texto que se copió; si la cotización cambió después, hay que copiar de nuevo.
   if(refCopiado && refCopiado!==refVigente){
     alert('La cotización cambió después de copiarla.\n\nPresiona "Copiar para WhatsApp" otra vez y después "Ya la envié".');
@@ -4875,7 +4877,8 @@ function normalizarTelefono(txt){
 // después de la lada (6140000000, 1230000000, 6145555555), todos los dígitos iguales (1111111111),
 // o secuencias típicas (1234567890, 0123456789, 9876543210). No toca números reales.
 // Origenes donde el cliente no da su teléfono (llegan por mensaje directo): el teléfono es opcional.
-var ORIGENES_SIN_TELEFONO=['Facebook','Instagram'];
+var ORIGENES_SIN_TELEFONO=['Facebook','Instagram','Interno'];   // Interno = autos de la empresa: sin teléfono y sin aviso a GHL
+function origenEsInterno(){ var o=g('cli-origen'); return !!o && o.value==='Interno'; }
 function telefonoOpcional(){
   var o=g('cli-origen');
   return !!o && ORIGENES_SIN_TELEFONO.indexOf(o.value)>=0;
@@ -4886,7 +4889,7 @@ function actualizarTelefonoObligatorio(){
   if(req) req.style.display=opc?'none':'';
   if(tel){
     tel.required=!opc;
-    tel.placeholder=opc?'Opcional (Facebook/Instagram)':'614 000 0000';
+    tel.placeholder=opc?(origenEsInterno()?'Opcional (auto de la empresa)':'Opcional (Facebook/Instagram)'):'614 000 0000';
     if(opc) tel.classList.remove('field-error');
   }
   // En Facebook/Instagram la casilla "Sin nombre" se desactiva: el nombre se pide a fuerza
