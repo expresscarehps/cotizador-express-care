@@ -108,11 +108,13 @@ console.log('\n=== OD-7. Idempotencia del sufijo ===');
   enviar(h.ctx, cot({ ref: '1205-EEEEE', grupo: '1201-AAAAA~1204', version: 3 }));
   ok('20 al día siguiente (5) el grupo con sufijo pasa a "1201-AAAAA~1205", versión 1', bloques(h.hoja.grid)[3].grupo === '1201-AAAAA~1205' && bloques(h.hoja.grid)[3].ver === 1, bloques(h.hoja.grid)[3]);
 }
-console.log('\n=== OD-8. Todo lo demás es idéntico al script anterior (mismo archivo salvo la regla) ===');
+console.log('\n=== OD-8. Todo lo demás es idéntico al script anterior (solo cambian la regla de otro día y el folio de año nuevo) ===');
 {
   const a = fs.readFileSync('./apps_script_17_oct_26_sin_asesor.js', 'utf8').split('\n'), n = fs.readFileSync(NUEVO, 'utf8').split('\n');
-  const setA = new Set(a); const quitadas = a.filter(l => !n.includes(l));
-  ok('21 las únicas líneas del anterior que cambian son la respuesta de guardado', quitadas.length === 1 && /createTextOutput\(JSON\.stringify\(\{ status: 'ok' \}\)\)/.test(quitadas[0]) || quitadas.length === 0, quitadas);
+  const quitadas = a.filter(l => !n.includes(l));
+  const permitidas = [/createTextOutput\(JSON\.stringify\(\{ status: 'ok' \}\)\)/, /var FOLIO_INICIO\s+= 20;/, /if \(anioGuard < anioActual\) ultimoNum = FOLIO_INICIO - 1;/];
+  const raras = quitadas.filter(l => !permitidas.some(r => r.test(l)));
+  ok('21 las únicas líneas del anterior que cambian son: respuesta de guardado y folio de año nuevo', raras.length === 0, raras);
 }
 console.log('\n' + (failed ? '❌' : '✅') + ' ' + passed + ' pasan, ' + failed + ' fallan');
 process.exit(failed ? 1 : 0);

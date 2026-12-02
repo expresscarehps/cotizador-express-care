@@ -1,6 +1,7 @@
 // ── CONFIGURACIÓN ────────────────────────────────────────
 var DRIVE_FOLDER_ID = '1eSDSvBedmpMbpTlOAVFGH1ZpQRrbauPZ';   // carpeta "COTIZACIONES EXPRESS CARE PDF" (madre). El script crea/usa dentro la subcarpeta del año (2026, 2027...) (10 oct 2026)
 var FOLIO_INICIO    = 20;
+var FOLIO_INICIO_ANIO_NUEVO = 1;   // cada año nuevo el folio vuelve a empezar en 001 (decisión de Carlos, 1 dic 2026). FOLIO_INICIO (20) solo se usa si la hoja Folios no existe.
 var FOLIO_HOJA      = 'Folios';
 
 // Columnas nuevas de Hoja1 (8 oct 2026): S=Ref, T=Grupo, U=Versión, V=Vigente
@@ -289,7 +290,7 @@ function doGet(e) {
       var datos      = hoja.getRange(2, 1, 1, 2).getValues();
       var ultimoNum  = parseInt(datos[0][0]) || (FOLIO_INICIO - 1);
       var anioGuard  = parseInt(datos[0][1]) || anioActual;
-      if (anioGuard < anioActual) ultimoNum = FOLIO_INICIO - 1;
+      if (anioGuard < anioActual) ultimoNum = FOLIO_INICIO_ANIO_NUEVO - 1;   // año nuevo: empieza en 001 (1 dic 2026)
       var siguiente = ultimoNum + 1;
       var anioCorto = String(anioActual).slice(2);
       var folioStr  = 'EXPCARE-' + String(siguiente).padStart(3, '0') + '/' + anioCorto;
@@ -339,6 +340,11 @@ function doGet(e) {
           var anioF  = new Date().getFullYear();
           var datosF = hojaF.getRange(2, 1, 1, 2).getValues();
           var actualF = parseInt(datosF[0][0]) || (FOLIO_INICIO - 1);
+          // Año nuevo (1 dic 2026): si el último folio confirmado es de un año anterior, se cuenta desde cero. Sin esto, el 001
+          // de enero nunca "ganaba" contra el último número del año pasado (ej. 45) y el folio se repetía todo el año.
+          // (Limitación conocida: una confirmación que llegue pasada la medianoche del 31 dic para un folio propuesto antes de la medianoche contaría como de enero; la tienda ya está cerrada a esa hora.)
+          var anioGuardF = parseInt(datosF[0][1]) || anioF;
+          if (anioGuardF < anioF) actualF = FOLIO_INICIO_ANIO_NUEVO - 1;
           // Solo avanza si es mayor al ya confirmado — evita retroceder o duplicar
           // si dos confirmaciones llegaran fuera de orden.
           if (numeroConfirmar > actualF) {
