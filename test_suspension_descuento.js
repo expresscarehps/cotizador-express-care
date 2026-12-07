@@ -125,21 +125,21 @@ const sinDesc = w => moAmort(w).every(i => !i.descAuto && (parseFloat(i.descuent
   w.updTallerField(por(w, MOD).id, 'descuento', '8');
   qty(w, AD, 2); qty(w, AT, 2);
   ok('E7 un Desc % escrito ANTES de llegar a 2+2 también se respeta (queda 8%, no se pisa con 5%)', por(w, MOD).descuento === 8 && por(w, MOD).precio === 552 && !por(w, MOD).descAuto, por(w, MOD));
-  ok('E8 en ese caso la leyenda solo sale si queda alguna mano de obra con el 5% automático (trasera sí)', /5% de descuento en la instalación/.test(texto(w)));
+  ok('E8 en ese caso la leyenda solo sale si queda alguna mano de obra con el 5% automático (trasera sí)', /Precio especial en mano de obra/.test(texto(w)));
 
   // ═══ F. WhatsApp ═══
   console.log('\n— F. WhatsApp: leyenda visible solo cuando aplica');
   w = await suspension(); ponerDatos(w); qty(w, MOD, 2); qty(w, MOT, 2); qty(w, AD, 2); qty(w, AT, 1);
   let wa = texto(w);
-  ok('F0 sin 2+2 el mensaje NO trae leyenda de descuento', !/descuento en la instalaci/i.test(wa), wa.slice(0, 600));
+  ok('F0 sin 2+2 el mensaje NO trae leyenda de descuento', !/precio especial en mano de obra/i.test(wa), wa.slice(0, 600));
   qty(w, AT, 2); wa = texto(w);
-  ok('F1 con 2+2 el mensaje trae la leyenda del 5% en la instalación', /5% de descuento en la instalación\* por cambiar tus 4 amortiguadores/.test(wa), wa.slice(0, 900));
+  ok('F1 con 2+2 el mensaje trae la leyenda de precio especial en mano de obra (5%)', /Precio especial en mano de obra\* por cambiar tus amortiguadores delanteros y traseros\./.test(wa), wa.slice(0, 900));
   ok('F2 el mensaje muestra la mano de obra delantera ya rebajada ($570.00 c/u = $1,140.00)', /Mano de obra amortiguador delantero x2 - \$570\.00 c\/u = \$1,140\.00/.test(wa), wa.slice(0, 900));
   ok('F3 el mensaje muestra la mano de obra trasera ya rebajada ($427.50 c/u = $855.00)', /Mano de obra amortiguador trasero x2 - \$427\.50 c\/u = \$855\.00/.test(wa));
   ok('F4 el subtotal de Suspensión es $5,595.00', /Subtotal Suspensión: \$5,595\.00/.test(wa), wa.slice(0, 1200));
-  ok('F5 la leyenda va dentro de Suspensión, antes del subtotal', wa.indexOf('5% de descuento en la instalación') > wa.indexOf('Mano de obra amortiguador trasero') && wa.indexOf('5% de descuento en la instalación') < wa.indexOf('Subtotal Suspensión'));
+  ok('F5 la leyenda va dentro de Suspensión, antes del subtotal', wa.indexOf('Precio especial en mano de obra') > wa.indexOf('Mano de obra amortiguador trasero') && wa.indexOf('Precio especial en mano de obra') < wa.indexOf('Subtotal Suspensión'));
   ok('F6 el mensaje no nombra al proveedor', !/autozone|malpa|frenalex|perea|duralast|grc/i.test(wa));
-  ok('F7 la leyenda aparece una sola vez', (wa.match(/5% de descuento en la instalación/g) || []).length === 1);
+  ok('F7 la leyenda aparece una sola vez', (wa.match(/Precio especial en mano de obra/g) || []).length === 1);
 
   // ═══ G. PDF ═══
   console.log('\n— G. PDF: leyenda visible solo cuando aplica');
@@ -149,13 +149,13 @@ const sinDesc = w => moAmort(w).every(i => !i.descAuto && (parseFloat(i.descuent
     await wait(500);
     const pdf = t1.join('\n');
     ok('G0 el PDF no lanzó excepciones', exc === '', exc.slice(0, 300));
-    ok('G1 el PDF trae la leyenda del 5% en instalación por el cambio de 4 amortiguadores', /5% de descuento en instalación por el cambio de 4 amortiguadores/.test(pdf), pdf.slice(0, 400));
+    ok('G1 el PDF trae la leyenda de precio especial en mano de obra por amortiguadores delanteros y traseros', /Precio especial en mano de obra por cambiar amortiguadores delanteros y traseros\./.test(pdf), pdf.slice(0, 400));
     ok('G2 el PDF lista la mano de obra con el precio ya rebajado ($570.00)', /\$570\.00/.test(pdf));
     ok('G3 el PDF no muestra el proveedor', !/autozone|malpa|frenalex|perea|duralast|grc/i.test(pdf));
     const w2 = await suspension(); ponerDatos(w2); qty(w2, MOD, 2); qty(w2, MOT, 2); qty(w2, AD, 2); qty(w2, AT, 1);
     const t2 = []; simularPDF(w2, t2); try { w2.generarPDF(); } catch (e) { exc = e.stack; }
     await wait(500);
-    ok('G4 sin 2+2 el PDF NO trae leyenda', !/descuento en instalaci/i.test(t2.join('\n')));
+    ok('G4 sin 2+2 el PDF NO trae leyenda', !/precio especial en mano de obra/i.test(t2.join('\n')));
   }
 
   // ═══ H. Lo que va al Sheet ═══
@@ -174,7 +174,7 @@ const sinDesc = w => moAmort(w).every(i => !i.descAuto && (parseFloat(i.descuent
   w.tallerItems.filter(i => i.mo).forEach(i => { i.precio = i.concepto === MOD ? 600 : (i.concepto === MOT ? 450 : i.precio); });
   qty(w, MOD, 2); qty(w, MOT, 2); qty(w, AD, 2); qty(w, AT, 2);
   ok('I1 si la mano de obra no tiene tarifa base, no se aplica el 5% (igual que un Desc % manual)', sinDesc(w) && por(w, MOD).precio === 600, moAmort(w).map(i => [i.descuento, i.precio]));
-  ok('I2 y el mensaje NO promete un descuento que no se aplicó', !/descuento en la instalaci/i.test(texto(w)));
+  ok('I2 y el mensaje NO promete un descuento que no se aplicó', !/precio especial en mano de obra/i.test(texto(w)));
 
   // ═══ J. Otros servicios no se tocan ═══
   console.log('\n— J. Frenos, Afinación y otras cotizaciones no cambian');
@@ -187,7 +187,7 @@ const sinDesc = w => moAmort(w).every(i => !i.descAuto && (parseFloat(i.descuent
   ok('J3 "Mano de obra base de amortiguador" no cuenta como mano de obra de amortiguador', !w.suspEsMOAmort({ tipo: 'suspension', mo: true, concepto: 'Mano de obra base de amortiguador' }));
   ok('J4 el porcentaje es fijo en 5', w.SUSP_DESC_PCT === 5);
   w = await suspension(); ponerDatos(w); qty(w, MOH, 1); pieza(w, 'Horquilla', 900); qty(w, 'Horquilla', 1);
-  ok('J5 una cotización de Suspensión sin amortiguadores se calcula como siempre (horquilla $700)', por(w, MOH).precio === 700 && !/descuento en la instalaci/i.test(texto(w)));
+  ok('J5 una cotización de Suspensión sin amortiguadores se calcula como siempre (horquilla $700)', por(w, MOH).precio === 700 && !/precio especial en mano de obra/i.test(texto(w)));
 
   console.log('\n══════════════════════════════════════');
   console.log('Resultado: ' + passed + ' pasaron, ' + failed + ' fallaron');

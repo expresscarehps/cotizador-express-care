@@ -1088,7 +1088,7 @@ var MODO_PRUEBA = (typeof window!=='undefined' && window.location && /[?&]test=1
 // Se detecta por el nombre del archivo: en dev, el aviso real a GHL pide confirmación explícita
 // (para no etiquetar clientes reales por accidente). También viaja en el aviso como "fuente".
 var ES_DEV = (typeof window!=='undefined' && window.location && /dev\.html?$/i.test(window.location.pathname||''));
-var VERSION_PAGINA = 'dev 2026-12-02 VEGA subió 5% (BLACKHAWK y HAIDA, todas las medidas; costo x1.05; ILINK no cambia) mientras llega su lista completa; dev 2026-12-01 En Interno el campo Nombre pasa a «No. económico o número de unidad» (acepta solo números); dev 2026-12-01 Se quitó la pestaña Pendientes (la revisión en vivo de n8n quedó apagada); dev 2026-12-01 Origen Interno: teléfono opcional y sin aviso a GHL (botón «Ya la envié» apagado); dev 2026-11-30 Origen: nuevas opciones Flotillas e Interno (autos de la empresa); dev 2026-11-27 Suspensión: 5% de descuento automático en la mano de obra de amortiguadores cuando la cotización lleva exactamente 2 delanteros y 2 traseros (con leyenda en WhatsApp y PDF); dev 2026-11-25 Afinación con dos opciones de bujías (total por opción); márgenes: filtros 30% y bujías 25%; dev 2026-11-25 lista de precios VEGA 24-nov-2026 (1,370 llantas; demanda por marca recalculada; VEGA sin existencia sigue como referencia de precio de Chavitar con nota al asesor); dev 2026-11-23 pestana Pendientes de WhatsApp (solo lectura; lee de Firestore pendientes_prueba/actual; numerito y semaforo en la pestana; aviso de lista vieja a los 20 min); dev 2026-11-23 rectificado de frenos con precio fijo automatico (gratis con balatas delanteras y traseras; por pieza con un solo eje; tarjeta en Config solo administrador); dev 2026-11-19 Chavitar como 4o proveedor de llantas (1,464 llantas; equivalentes con Servillantas/VEGA; comprar en CHAV/SERV/VEGA); dev 2026-11-13 buscador de medidas: ignora la P inicial y ZR=R; frenos con dos opciones de balatas (Opción 1 alto rendimiento (cerámica) / Opción 2 convencionales (semi metálicas)); candado de No. de parte; catalogo Servillantas 24-sep-2026, VEGA 24-nov-2026, AYALA noviembre 2026';
+var VERSION_PAGINA = 'dev 2026-12-07 Suspensión: la leyenda al cliente ahora dice «Precio especial en mano de obra» por amortiguadores delanteros y traseros (sin porcentaje); Frenos: con balatas delanteras y traseras el rectificado es obligatorio en la cotización (sale GRATIS); dev 2026-12-02 VEGA subió 5% (BLACKHAWK y HAIDA, todas las medidas; costo x1.05; ILINK no cambia) mientras llega su lista completa; dev 2026-12-01 En Interno el campo Nombre pasa a «No. económico o número de unidad» (acepta solo números); dev 2026-12-01 Se quitó la pestaña Pendientes (la revisión en vivo de n8n quedó apagada); dev 2026-12-01 Origen Interno: teléfono opcional y sin aviso a GHL (botón «Ya la envié» apagado); dev 2026-11-30 Origen: nuevas opciones Flotillas e Interno (autos de la empresa); dev 2026-11-27 Suspensión: 5% de descuento automático en la mano de obra de amortiguadores cuando la cotización lleva exactamente 2 delanteros y 2 traseros (con leyenda en WhatsApp y PDF); dev 2026-11-25 Afinación con dos opciones de bujías (total por opción); márgenes: filtros 30% y bujías 25%; dev 2026-11-25 lista de precios VEGA 24-nov-2026 (1,370 llantas; demanda por marca recalculada; VEGA sin existencia sigue como referencia de precio de Chavitar con nota al asesor); dev 2026-11-23 pestana Pendientes de WhatsApp (solo lectura; lee de Firestore pendientes_prueba/actual; numerito y semaforo en la pestana; aviso de lista vieja a los 20 min); dev 2026-11-23 rectificado de frenos con precio fijo automatico (gratis con balatas delanteras y traseras; por pieza con un solo eje; tarjeta en Config solo administrador); dev 2026-11-19 Chavitar como 4o proveedor de llantas (1,464 llantas; equivalentes con Servillantas/VEGA; comprar en CHAV/SERV/VEGA); dev 2026-11-13 buscador de medidas: ignora la P inicial y ZR=R; frenos con dos opciones de balatas (Opción 1 alto rendimiento (cerámica) / Opción 2 convencionales (semi metálicas)); candado de No. de parte; catalogo Servillantas 24-sep-2026, VEGA 24-nov-2026, AYALA noviembre 2026';
 
 var RIN = {
   'a': {mon:85,  bal:80,  piv:20, h:'Montaje $85 - Balanceo $80 - Pivote $20 por llanta'},
@@ -2581,8 +2581,18 @@ function suspDescSincronizar(){
 function suspLeyendaCliente(items, conEmoji){
   var hay=(items||[]).some(function(it){ return suspEsMOAmort(it) && it.descAuto && !it.opcional && parseFloat(it.precio)>0 && parseFloat(it.qty)>0; });
   if(!hay) return '';
-  return conEmoji ? '🎁 *'+SUSP_DESC_PCT+'% de descuento en la instalación* por cambiar tus 4 amortiguadores (ya está aplicado en la mano de obra).'
-                  : SUSP_DESC_PCT+'% de descuento en instalación por el cambio de 4 amortiguadores (ya aplicado en la mano de obra).';
+  return conEmoji ? '🎁 *Precio especial en mano de obra* por cambiar tus amortiguadores delanteros y traseros.'   // sin porcentaje (decisión de Carlos, 7-dic-2026)
+                  : 'Precio especial en mano de obra por cambiar amortiguadores delanteros y traseros.';
+}
+// Rectificado OBLIGATORIO con balatas en los dos ejes (7-dic-2026, decisión de Carlos): con balatas delanteras Y traseras el rectificado va GRATIS
+// y debe quedar SIEMPRE en la cotización (y en el Sheet, con precio 0) para poder medirlo en estadística. Si falta, no se puede guardar,
+// copiar ni generar el PDF hasta que la asesora agregue el renglón de rectificado (discos o tambor) con su cantidad. Es una validación para
+// la asesora: no cambia lo que ve el cliente ni ningún precio. Con balatas en un solo eje (o sin balatas) no se exige nada.
+function frErroresRectificado(){
+  if(rectEjes().n<2) return [];
+  var hay=tallerItems.some(function(it){ return rectEsItem(it) && !it.opcional && tallerLineaOk(it); });
+  if(hay) return [];
+  return ['Rectificado (Frenos): la cotización lleva balatas delanteras y traseras; agrega el rectificado de discos o de tambor con su cantidad (sale GRATIS). Es obligatorio para llevar el control'];
 }
 function rectValidar(r){
   var e=[];
@@ -3820,6 +3830,7 @@ function validarCampos(){
     npErrIds[i.id]=true;
   });
   frErroresOpciones().forEach(function(m){ errores.push(m); });
+  frErroresRectificado().forEach(function(m){ errores.push(m); });
   provSincronizarErrores();
   return errores;
 }
@@ -4309,7 +4320,7 @@ function construirYDescargarPDF(folio, cl, tel, vh, asesor, fechaStr, llantas, a
 
     // Cierre y firma — mismo tamaño de letra (9) que el resto del documento.
     // Si no cabe antes de la zona segura inferior, se agrega página nueva con el membrete.
-    var _leySusp=suspLeyendaCliente(tallerCart,false);   // leyenda del 5% en instalación de amortiguadores (solo si aplica)
+    var _leySusp=suspLeyendaCliente(tallerCart,false);   // leyenda de precio especial en mano de obra de amortiguadores (solo si aplica)
     finalY=asegurarEspacio(finalY, 62+(_leySusp?8:0)); // ~alto total del bloque de cierre + firma
     doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(60,60,60);
     if(_leySusp){ doc.text(_leySusp, 10, finalY); finalY+=8; }

@@ -139,7 +139,9 @@ function simularPDF(r, textos) {
   d2.noParte = 'ECO-600'; d2.proveedor = '';
   ok('E6 la balata convencional sin proveedor también marca error', w.validarCampos().some(e => /^Proveedor de/.test(e) && /convencionales/.test(e)), w.validarCampos());
   d2.proveedor = 'AutoZone';
-  ok('E7 con todo completo la cotización valida sin errores', w.validarCampos().length === 0, w.validarCampos());
+  ok('E6b con balatas en los dos ejes y SIN rectificado la validación pide el rectificado (regla del 7 dic 2026)', w.validarCampos().some(e => /^Rectificado \(Frenos\)/.test(e)), w.validarCampos());
+  w.updTallerField(por(w, 'Rectificado de discos').id, 'qty', '2');
+  ok('E7 con todo completo (incluido el rectificado gratis) la cotización valida sin errores', w.validarCampos().length === 0, w.validarCampos());
 
   // ═══ F. No se combina con opciones de llantas ═══
   console.log('\n— F. No se combina con opciones de llantas');
@@ -169,6 +171,7 @@ function simularPDF(r, textos) {
     const r3 = abrir(); await wait(300); const w3 = r3.w; ponerDatos(r3);
     w3.setTallerSvc('frenos', null);
     pieza(w3, D1, 1150, 1); pieza(w3, D2, 600, 1); pieza(w3, T1, 900, 1); pieza(w3, T2, 500, 1); mo(w3, MOD, 450, 1); mo(w3, MOT, 400, 1);
+    w3.updTallerField(w3.tallerItems.find(i => i.concepto === 'Rectificado de discos').id, 'qty', '2');   // con dos ejes el rectificado es obligatorio (gratis)
     const textos = []; simularPDF(r3, textos);
     try { w3.generarPDF(); } catch (e) { textos.push('EXCEPCION ' + e.stack); }
     await wait(500);
