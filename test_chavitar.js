@@ -56,15 +56,17 @@ const num = t => parseFloat(String(t).replace(/[^0-9.\-]/g, ''));
   ok('A2 claves únicas', new Set(C.map(c => c.cve)).size === C.length);
   ok('A3 ninguna medida de camión (R22.5 / R19.5 / R24.5 / R17.5)', !C.some(c => /R(22\.5|19\.5|24\.5|17\.5)/i.test(c.medida)), C.filter(c => /R(22\.5|19\.5|24\.5|17\.5)/i.test(c.medida)).slice(0, 3).map(c => c.cve));
   const linked = C.filter(c => c.eq && c.eq.length);
-  ok('A4 205 llantas con equivalente y 1,259 solo-Chavitar', linked.length === 205 && C.length - linked.length === 1259, [linked.length, C.length - linked.length]);
+  ok('A4 203 llantas con equivalente y 1,261 solo-Chavitar (las 2 NOVAMAXX 235/75R15 quedaron por separado el 7-dic-2026)', linked.length === 203 && C.length - linked.length === 1261, [linked.length, C.length - linked.length]);
+  // Lista VEGA 5-dic-2026: 10 VEGA enlazadas a Chavitar quedaron con existencia 0 pero con precio (VEGA_REF); 245/75R16ATBLAH quedo sin ningun equivalente (su VEGA ya no viene en la lista) y usa precio propio.
   // Lista VEGA 24-nov-2026: 5 llantas de VEGA quedaron con existencia 0. Carlos (25-nov): VEGA/Servillantas sirven para medir precio y margen de Chavitar aunque no haya existencia.
   // Las 4 con precio en la lista se guardan en VEGA_REF (solo referencia, no son renglon); las 2 que ya ni vienen en la lista no tienen referencia.
-  const SIN_RENGLON_VEGA = ['205/60R16BLA', '235/40R18BLA', '245/75R16BLA', '33X1250R18MUDBK'];
-  const EQ_PARCIAL = ['275/55R20ATBLA', '235/75R15ATNOV', '235/75R15MUDNO'];
+  const SIN_RENGLON_VEGA = ['205/60R16BLA', '215/50R17BLA', '225/55R17BLA', '235/40R18BLA', '245/75R16BLA', '33X1250R18MUDBK', '35X1250R20MURHA'];   // solo referencia VEGA_REF (lista 5-dic-2026)
+  const SIN_EQ_VIVO = ['245/75R16ATBLAH'];   // su unico equivalente VEGA ya no viene en la lista: precio propio
+  const EQ_PARCIAL = ['245/75R16ATBLAH', '275/55R20ATBLA'];
   const vivas = linked.filter(c => eqReal(c).length > 0);
-  ok('A5 los equivalentes tienen precio hoy (en el catálogo o como referencia VEGA_REF), salvo 2 gemelas que ya ni vienen en la lista VEGA 24-nov-2026', linked.filter(c => eqLive(c).length !== c.eq.length).map(c => c.cve).sort().join() === EQ_PARCIAL.slice().sort().join() && linked.filter(c => eqReal(c).length === 0).map(c => c.cve).sort().join() === SIN_RENGLON_VEGA.slice().sort().join(), linked.filter(c => eqLive(c).length !== c.eq.length).map(c => c.cve));
-  ok('A5a VEGA_REF: 4 llantas, ninguna está también en VEGA (no se duplican renglones)', w.VEGA_REF.length === 4 && w.VEGA_REF.every(r => !w.VEGA.some(v => v.cve === r.cve)), w.VEGA_REF.map(r => r.cve));
-  ok('A5b las 4 sin renglón VEGA salen con badge CHAV, precio = referencia VEGA sin existencia ÷ 0.875, nota amarilla para el asesor y SIN renglón de VEGA', SIN_RENGLON_VEGA.every(cv => { const c = C.find(o => o.cve === cv); const rows = buscar(r, c.medida, c.marca); const fila = rows.find(x => x.querySelector('.badd').getAttribute('data-cve') === c.cve + '@CHAV'); const refs = eqLive(c).map(e => e.costo / 0.875); const esperado = redondea(Math.min(...refs)); const hayVega = rows.some(x => prov(x) === 'VEGA' && c.eq.some(e => kRowOf(x) === e[1])); return fila && prov(fila) === 'CHAV' && Math.abs(precioFila(fila) - esperado) < 0.011 && /Confirma con Chavitar que la tenga/.test(fila.textContent) && !hayVega; }));
+  ok('A5 los equivalentes tienen precio hoy (en el catálogo o como referencia VEGA_REF), salvo 2 gemelas que ya ni vienen en las listas (VEGA 5-dic-2026 / 24-nov-2026)', linked.filter(c => eqLive(c).length !== c.eq.length).map(c => c.cve).sort().join() === EQ_PARCIAL.slice().sort().join() && linked.filter(c => eqReal(c).length === 0).map(c => c.cve).sort().join() === SIN_RENGLON_VEGA.concat(SIN_EQ_VIVO).sort().join(), linked.filter(c => eqLive(c).length !== c.eq.length).map(c => c.cve));
+  ok('A5a VEGA_REF: 9 llantas, ninguna está también en VEGA (no se duplican renglones)', w.VEGA_REF.length === 9 && w.VEGA_REF.every(r => !w.VEGA.some(v => v.cve === r.cve)), w.VEGA_REF.map(r => r.cve));
+  ok('A5b las 7 sin renglón VEGA salen con badge CHAV, precio = referencia VEGA sin existencia ÷ 0.875, nota amarilla para el asesor y SIN renglón de VEGA', SIN_RENGLON_VEGA.every(cv => { const c = C.find(o => o.cve === cv); const rows = buscar(r, c.medida, c.marca); const fila = rows.find(x => x.querySelector('.badd').getAttribute('data-cve') === c.cve + '@CHAV'); const refs = eqLive(c).map(e => e.costo / 0.875); const esperado = redondea(Math.min(...refs)); const hayVega = rows.some(x => prov(x) === 'VEGA' && c.eq.some(e => kRowOf(x) === e[1])); return fila && prov(fila) === 'CHAV' && Math.abs(precioFila(fila) - esperado) < 0.011 && /Confirma con Chavitar que la tenga/.test(fila.textContent) && !hayVega; }));
   ok('A5c la nota NO sale en las Chavitar con equivalente con existencia ni en las solo-Chavitar', (() => { const x = C.find(o => eqReal(o).length > 0), s = C.find(o => !(o.eq && o.eq.length)); return [x, s].every(c => { const f = buscar(r, c.medida, c.marca).find(y => y.querySelector('.badd').getAttribute('data-cve') === c.cve + '@CHAV'); return f && !/Confirma con Chavitar que la tenga/.test(f.textContent); }); })());
   ok('A5d la nota no viaja al carrito/WhatsApp (descripción limpia, sin nombre de proveedor)', SIN_RENGLON_VEGA.every(cv => { const c = C.find(o => o.cve === cv); const d = w.chavItemCarrito(c, 'x', c.cve + '@CHAV').desc; return !/Chavitar|VEGA|existencia|Confirma/i.test(d); }));
   const nuevas = ['ARDENT', 'ARDUZZA', 'CENTARA', 'DEXTERO', 'DOVROAD', 'HILO', 'JOYROAD', 'MASSIMO', 'MAXZEZ', 'MILEKING', 'MRF', 'TDI'];
@@ -118,7 +120,7 @@ const num = t => parseFloat(String(t).replace(/[^0-9.\-]/g, ''));
     }
     for (const k of claves) { const [p, kk] = k.split('|'); const fe = filasEq.find(x => prov(x) === p && kRow(x).split('@')[0] === kk); const base = p === 'SERV' ? w.DATA.find(d => d.cve === kk).precio : w.VEGA.find(d => d.cve === kk).costo; if (Math.abs(precioFila(fe) - redondea(base / 0.875)) > 0.011) malOtros.push([c.cve, kk, precioFila(fe), base / 0.875]); }
   }
-  ok('B1 las 201 llantas con equivalente vivo (205 menos las 4 sin renglón de VEGA, que solo tienen referencia de precio) salen junto a su equivalente (incluye los grupos donde dos Chavitar comparten equivalente)', nGrupos === 201 && nGrupos === vivas.length && nCompartidos > 0, [nGrupos, nCompartidos, malOrden.slice(0, 3)]);
+  ok('B1 las 195 llantas con equivalente vivo (203 menos las 7 sin renglón de VEGA, que solo tienen referencia de precio, y la 1 sin equivalente) salen junto a su equivalente (incluye los grupos donde dos Chavitar comparten equivalente)', nGrupos === 195 && nGrupos === vivas.length && nCompartidos > 0, [nGrupos, nCompartidos, malOrden.slice(0, 3)]);
   ok('B2 cada grupo va ordenado por costo para nosotros (más barata arriba; Chavitar primero si empata)', malOrden.length === 0, malOrden.slice(0, 3));
   ok('B3 hay casos de los tres tipos (Chavitar más barata, más cara, empate) — la prueba es válida', nChavMasBarata > 0 && nChavMasCara > 0, { nChavMasBarata, nChavMasCara, nEmpate });
   ok('B4 una sola franja "✅ COMPRAR EN …" por grupo, en la más barata; las otras solo "Margen X%"', malFranja.length === 0, malFranja.slice(0, 3));
@@ -213,9 +215,9 @@ const num = t => parseFloat(String(t).replace(/[^0-9.\-]/g, ''));
 
   console.log('\n=== CH-H. DESCRIPCIÓN HOMÓLOGA (la de Chavitar = la del equivalente) ===');
   {
-    const eqDesc = c => { const e = eqLive(c).map(x => Object.assign({ pvp: x.costo / 0.875 }, x)).sort((a, b) => (a.pvp - b.pvp) || (a.p === 'SERV' ? -1 : 1))[0]; return (e.p === 'SERV' ? w.DATA : w.VEGA).find(d => d.cve === e.k).desc; };
+    const eqDesc = c => { const e = eqLive(c).map(x => Object.assign({ pvp: x.costo / 0.875 }, x)).sort((a, b) => (a.pvp - b.pvp) || (a.p === 'SERV' ? -1 : 1))[0]; return (e.p === 'SERV' ? w.DATA : w.VEGA.concat(w.VEGA_REF)).find(d => d.cve === e.k).desc; };   // (7-dic-2026) incluye VEGA_REF: antes esta seccion se caia en silencio al llegar a una Chavitar con referencia y no corria H1-H4
     let malFila = [], malCarro = [], malSolo = [];
-    for (const c of linked) {
+    for (const c of linked.filter(o => eqLive(o).length > 0)) {   // la que quedo sin ningun equivalente (245/75R16ATBLAH) usa su descripcion propia
       const rows = buscar(r, c.medida, c.marca);
       const f = rows.find(x => x.querySelector('.badd').getAttribute('data-cve') === c.cve + '@CHAV');
       if (!f || f.querySelector('.rd').textContent.indexOf(eqDesc(c)) < 0) malFila.push([c.cve, f && f.querySelector('.rd').textContent.slice(0, 60), eqDesc(c)]);

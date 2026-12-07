@@ -39,7 +39,7 @@ function test(name,fn){
 console.log('\n=== 1. CATÁLOGOS ===');
 test('DATA Servillantas 1200+',   ()=>DATA.length>=1200);
 test('AYALA 4037+',               ()=>AYALA.length>=4037);
-test('VEGA 1370 (lista 24 nov 2026, solo con existencia y precio)', ()=>VEGA.length===1370);
+test('VEGA 1347 (lista 5 dic 2026, solo con existencia y precio)', ()=>VEGA.length===1347);
 test('SVC 18+',                   ()=>SVC.length>=18);
 test('RIN a/b/c',                 ()=>!!(RIN?.a&&RIN?.b&&RIN?.c));
 test('BRAND_DB 100+ marcas',      ()=>typeof BRAND_DB!=='undefined'&&Object.keys(BRAND_DB).length>=100);
