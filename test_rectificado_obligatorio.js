@@ -80,13 +80,13 @@ function capturaAlertas(w) { const a = []; w.alert = m => a.push(String(m)); ret
 
   // ═══ B. Se cumple al agregar el rectificado ═══
   console.log('\n— B. Con el rectificado en la cotización ya no hay error');
-  qty(w, RD, 2);
-  ok('B1 con rectificado de discos x2 (gratis) → sin error', errRect(w).length === 0 && por(w, RD).gratis === true, [errRect(w), por(w, RD)]);
-  qty(w, RD, 0); qty(w, RT, 2);
+  qty(w, RD, 4);
+  ok('B1 con rectificado de discos x4 (gratis) → sin error', errRect(w).length === 0 && por(w, RD).gratis === true, [errRect(w), por(w, RD)]);
+  qty(w, RD, 0); qty(w, RT, 4);
   ok('B2 con rectificado de tambor en lugar de discos → sin error', errRect(w).length === 0, errRect(w));
   qty(w, RT, 0);
   ok('B3 con cantidad 0 en los dos rectificados → vuelve el error', errRect(w).length === 1);
-  qty(w, RD, 2); w.updTallerField(por(w, RD).id, 'precio', '88');
+  qty(w, RD, 4); w.updTallerField(por(w, RD).id, 'precio', '88');
   ok('B4 con precio puesto a mano ($88) el rectificado cuenta y no hay error', errRect(w).length === 0, [errRect(w), por(w, RD)]);
   w.updTallerField(por(w, RD).id, 'precio', '');
   ok('B5 con el precio escrito a mano y luego borrado, el renglón queda sin precio: no cuenta y se vuelve a pedir', errRect(w).length === 1, por(w, RD));
@@ -95,6 +95,22 @@ function capturaAlertas(w) { const a = []; w.alert = m => a.push(String(m)); ret
   por(w, RD).opcional = true;
   ok('B6 un rectificado marcado "opcional" no cuenta → error', errRect(w).length === 1);
   por(w, RD).opcional = false;
+
+  // ═══ B-bis. Cantidad mínima: 4 piezas con los dos ejes (2 por eje) — regla de control del 7 dic 2026 ═══
+  console.log('\n— B-bis. Cantidad mínima del rectificado con dos ejes');
+  qty(w, RD, 2); qty(w, RT, 0);
+  ok('B7 con solo 2 piezas (un eje) y balatas en los dos ejes → error de cantidad que dice 4 y "tienes 2"', errRect(w).length === 1 && /4 piezas/.test(errRect(w)[0]) && /tienes 2/.test(errRect(w)[0]), errRect(w));
+  qty(w, RD, 3);
+  ok('B8 con 3 piezas → sigue el error de cantidad', errRect(w).length === 1 && /tienes 3/.test(errRect(w)[0]), errRect(w));
+  qty(w, RD, 2); qty(w, RT, 2);
+  ok('B9 discos x2 + tambor x2 (se suman los dos renglones) → sin error', errRect(w).length === 0, errRect(w));
+  qty(w, RD, 4); qty(w, RT, 0);
+  ok('B10 discos x4 → sin error', errRect(w).length === 0, errRect(w));
+  qty(w, RD, 5);
+  ok('B11 con más de 4 piezas tampoco hay error (el mínimo es 4, no se obliga a un número exacto)', errRect(w).length === 0, errRect(w));
+  qty(w, RD, 2); qty(w, RT, 2); por(w, RT).opcional = true;
+  ok('B12 un renglón marcado "opcional" no suma piezas → error de cantidad', errRect(w).length === 1 && /tienes 2/.test(errRect(w)[0]), errRect(w));
+  por(w, RT).opcional = false; qty(w, RT, 0); qty(w, RD, 4);
 
   // ═══ C. Casos que NO lo exigen ═══
   console.log('\n— C. No se exige si las balatas no cuentan');
@@ -114,7 +130,7 @@ function capturaAlertas(w) { const a = []; w.alert = m => a.push(String(m)); ret
   alertas.length = 0;
   try { w.copiar(); } catch (e) { exc = e.stack; }
   ok('D2 "Copiar" también avisa del rectificado', alertas.some(a => /Rectificado \(Frenos\)/.test(a)), [exc.slice(0, 200), alertas]);
-  qty(w, RD, 2); alertas.length = 0; const t2 = []; simularPDF(w, t2);
+  qty(w, RD, 4); alertas.length = 0; const t2 = []; simularPDF(w, t2);
   try { w.generarPDF(); } catch (e) { exc = e.stack; }
   await wait(500);
   ok('D3 con el rectificado agregado el PDF sí se genera', !alertas.some(a => /Rectificado \(Frenos\)/.test(a)) && t2.some(x => /Cotización/.test(x)), alertas);
@@ -124,7 +140,7 @@ function capturaAlertas(w) { const a = []; w.alert = m => a.push(String(m)); ret
   console.log('\n— E. El rectificado queda en el Sheet con precio 0');
   const dat = w.armarDatosCotizacion([], [], [], w.tallerItems.filter(w.tallerLineaOk));
   const fila = dat.items.find(x => x.producto === RD);
-  ok('E1 el Sheet trae el rectificado con precio 0.00 y cantidad 2', !!fila && fila.precio === '0.00' && fila.cant === 2, fila);
+  ok('E1 el Sheet trae el rectificado con precio 0.00 y cantidad 4', !!fila && fila.precio === '0.00' && fila.cant === 4, fila);
 
   console.log('\n══════ RESULTADO: ' + passed + ' pasaron, ' + failed + ' fallaron ══════');
   process.exit(failed ? 1 : 0);
