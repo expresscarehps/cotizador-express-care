@@ -1088,7 +1088,7 @@ var MODO_PRUEBA = (typeof window!=='undefined' && window.location && /[?&]test=1
 // Se detecta por el nombre del archivo: en dev, el aviso real a GHL pide confirmación explícita
 // (para no etiquetar clientes reales por accidente). También viaja en el aviso como "fuente".
 var ES_DEV = (typeof window!=='undefined' && window.location && /dev\.html?$/i.test(window.location.pathname||''));
-var VERSION_PAGINA = 'prod 2026-12-07 Rectificado (Frenos): con balatas delanteras y traseras la cantidad mínima es 4 piezas (2 por eje; se valida, no se llena sola); prod 2026-12-07 Lista VEGA del 5 dic 2026: precios reales (reemplazan el +5% provisional), 12 llantas nuevas y 35 que ya no vienen; las 2 Chavitar NOVAMAXX 235/75R15 quedan por separado (precio propio de Chavitar, sin enlace a VEGA); prod 2026-12-07 Suspensión: la leyenda al cliente ahora dice «Precio especial en mano de obra» por amortiguadores delanteros y traseros (sin porcentaje); Frenos: con balatas delanteras y traseras el rectificado es obligatorio en la cotización (sale GRATIS); prod 2026-12-03 VEGA subió 5% (BLACKHAWK y HAIDA, todas las medidas; costo x1.05; ILINK no cambia) mientras llega su lista completa; prod 2026-12-01 En Interno el campo Nombre pasa a «No. económico o número de unidad» (acepta solo números); prod 2026-12-01 Se quitó la pestaña Pendientes (la revisión en vivo de n8n quedó apagada); prod 2026-12-01 Origen Interno: teléfono opcional y sin aviso a GHL (botón «Ya la envié» apagado); prod 2026-11-30 Origen: nuevas opciones Flotillas e Interno (autos de la empresa); prod 2026-11-27 Suspensión: 5% de descuento automático en la mano de obra de amortiguadores cuando la cotización lleva exactamente 2 delanteros y 2 traseros (con leyenda en WhatsApp y PDF); prod 2026-11-25 Afinación con dos opciones de bujías (total por opción); márgenes: filtros 30% y bujías 25%; prod 2026-11-25 lista de precios VEGA 24-nov-2026 (1,370 llantas; demanda por marca recalculada; VEGA sin existencia sigue como referencia de precio de Chavitar con nota al asesor); prod 2026-11-23 pestana Pendientes de WhatsApp (solo lectura; lee de Firestore pendientes/actual; numerito y semaforo en la pestana; aviso de lista vieja a los 20 min); prod 2026-11-23 rectificado de frenos con precio fijo automatico (gratis con balatas delanteras y traseras; por pieza con un solo eje; tarjeta en Config solo administrador); prod 2026-11-19 Chavitar como 4o proveedor de llantas (1,464 llantas; equivalentes con Servillantas/VEGA; comprar en CHAV/SERV/VEGA); prod 2026-11-13 buscador de medidas: ignora la P inicial y ZR=R; frenos con dos opciones de balatas (Opción 1 alto rendimiento (cerámica) / Opción 2 convencionales (semi metálicas)); candado de No. de parte; catalogo Servillantas 24-sep-2026, VEGA 24-nov-2026, AYALA noviembre 2026';
+var VERSION_PAGINA = 'prod 2026-12-09 Renglón suelto del taller (botón +): ya no sale «Taller - undefined» ni «Subtotal undefined»; va en «Servicio Libre»; prod 2026-12-07 Rectificado (Frenos): con balatas delanteras y traseras la cantidad mínima es 4 piezas (2 por eje; se valida, no se llena sola); prod 2026-12-07 Lista VEGA del 5 dic 2026: precios reales (reemplazan el +5% provisional), 12 llantas nuevas y 35 que ya no vienen; las 2 Chavitar NOVAMAXX 235/75R15 quedan por separado (precio propio de Chavitar, sin enlace a VEGA); prod 2026-12-07 Suspensión: la leyenda al cliente ahora dice «Precio especial en mano de obra» por amortiguadores delanteros y traseros (sin porcentaje); Frenos: con balatas delanteras y traseras el rectificado es obligatorio en la cotización (sale GRATIS); prod 2026-12-03 VEGA subió 5% (BLACKHAWK y HAIDA, todas las medidas; costo x1.05; ILINK no cambia) mientras llega su lista completa; prod 2026-12-01 En Interno el campo Nombre pasa a «No. económico o número de unidad» (acepta solo números); prod 2026-12-01 Se quitó la pestaña Pendientes (la revisión en vivo de n8n quedó apagada); prod 2026-12-01 Origen Interno: teléfono opcional y sin aviso a GHL (botón «Ya la envié» apagado); prod 2026-11-30 Origen: nuevas opciones Flotillas e Interno (autos de la empresa); prod 2026-11-27 Suspensión: 5% de descuento automático en la mano de obra de amortiguadores cuando la cotización lleva exactamente 2 delanteros y 2 traseros (con leyenda en WhatsApp y PDF); prod 2026-11-25 Afinación con dos opciones de bujías (total por opción); márgenes: filtros 30% y bujías 25%; prod 2026-11-25 lista de precios VEGA 24-nov-2026 (1,370 llantas; demanda por marca recalculada; VEGA sin existencia sigue como referencia de precio de Chavitar con nota al asesor); prod 2026-11-23 pestana Pendientes de WhatsApp (solo lectura; lee de Firestore pendientes/actual; numerito y semaforo en la pestana; aviso de lista vieja a los 20 min); prod 2026-11-23 rectificado de frenos con precio fijo automatico (gratis con balatas delanteras y traseras; por pieza con un solo eje; tarjeta en Config solo administrador); prod 2026-11-19 Chavitar como 4o proveedor de llantas (1,464 llantas; equivalentes con Servillantas/VEGA; comprar en CHAV/SERV/VEGA); prod 2026-11-13 buscador de medidas: ignora la P inicial y ZR=R; frenos con dos opciones de balatas (Opción 1 alto rendimiento (cerámica) / Opción 2 convencionales (semi metálicas)); candado de No. de parte; catalogo Servillantas 24-sep-2026, VEGA 24-nov-2026, AYALA noviembre 2026';
 
 var RIN = {
   'a': {mon:85,  bal:80,  piv:20, h:'Montaje $85 - Balanceo $80 - Pivote $20 por llanta'},
@@ -3094,6 +3094,8 @@ function marcarLlantasEnCarrito(){
     else { btns[k].textContent='+'; btns[k].style.background=''; btns[k].style.fontSize=''; btns[k].title=''; }
   }
 }
+// Renglón suelto del taller (botón "+": empaque, mano de obra…): no trae tipo; en el mensaje y en el carrito va en «Servicio Libre» (antes salía «Taller - undefined»).
+function tipoSeccionTaller(it){ return (it&&it.tipo)||'libre'; }
 function renderCarrito(){
   var co=g('ci'); if(!co) return;
   var tallerCart=tallerItems.filter(function(i){return tallerLineaOk(i);});
@@ -3133,7 +3135,7 @@ function renderCarrito(){
     // Group by tipo
     var tiposUsados = [];
     for(var i=0;i<tallerCart.length;i++){
-      if(tiposUsados.indexOf(tallerCart[i].tipo)<0) tiposUsados.push(tallerCart[i].tipo);
+      if(tiposUsados.indexOf(tipoSeccionTaller(tallerCart[i]))<0) tiposUsados.push(tipoSeccionTaller(tallerCart[i]));
     }
     html+='<div class="csect">'+tiposUsados.join(' + ')+'</div>';
     for(var i=0;i<tallerCart.length;i++){
@@ -3342,10 +3344,10 @@ function generarWA() {
 
   if(tallerCart.length){
     var tipoLabels={'afinacion':'Afinación','aceite':'Cambio de Aceite','frenos':'Frenos','suspension':'Suspensión','libre':'Servicio Libre'};
-    var tiposWA=[]; for(var ti=0;ti<tallerCart.length;ti++){if(tiposWA.indexOf(tallerCart[ti].tipo)<0)tiposWA.push(tallerCart[ti].tipo);}
+    var tiposWA=[]; for(var ti=0;ti<tallerCart.length;ti++){if(tiposWA.indexOf(tipoSeccionTaller(tallerCart[ti]))<0)tiposWA.push(tipoSeccionTaller(tallerCart[ti]));}
     for(var ti=0;ti<tiposWA.length;ti++){
       var tipo=tiposWA[ti];
-      var itemsTipo=tallerCart.filter(function(it){return it.tipo===tipo;});
+      var itemsTipo=tallerCart.filter(function(it){return tipoSeccionTaller(it)===tipo;});
       var subtotalTipo=0;
       var frOpcWA=(modoOpcF && opcTipoActivo(tipo)), frGrupoPrev=-1;
       if(frOpcWA) itemsTipo=itemsTipo.filter(function(x){return x.opc1;}).concat(itemsTipo.filter(function(x){return x.opc2;})).concat(itemsTipo.filter(function(x){return !x.opc1&&!x.opc2;}));   // Opción 1, Opción 2 y lo común
