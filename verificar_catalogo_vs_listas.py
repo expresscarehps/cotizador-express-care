@@ -49,7 +49,7 @@ if a.serv:
     reporta('en el cotizador y YA NO vienen en la lista', [f"{k} {x['marca']} {x['desc']}" for k, x in cat.items() if k not in lista])
     reporta('en la lista y NO están en el cotizador', [f'{k} {r[2]} {r[1]}' for k, r in lista.items() if k not in cat])
     reporta('precio distinto', [f"{k} cotizador {cat[k]['precio']} lista {r[5]}" for k, r in lista.items() if k in cat and abs(cat[k]['precio'] - r[5]) > 0.005])
-    reporta('marca o descripción distinta', [f"{k} cotizador [{cat[k]['marca']} {cat[k]['desc']}] lista [{(r[2] or '').strip()} {r[1].strip()}]" for k, r in lista.items() if k in cat and (cat[k]['marca'].upper() != (r[2] or '').strip().upper().replace('ZWARHTZ', 'ZWARTHZ') or cat[k]['desc'].strip() != r[1].strip())])
+    reporta('marca o descripción distinta', [f"{k} cotizador [{cat[k]['marca']} {cat[k]['desc']}] lista [{(r[2] or '').strip()} {r[1].strip()}]" for k, r in lista.items() if k in cat and (cat[k]['marca'].upper() != (r[2] or '').strip().upper().replace('ZWARHTZ', 'ZWARTHZ').replace('ONIX', 'ONYX') or cat[k]['desc'].strip() != r[1].strip())])
 
 if a.vega:
     print('\nVEGA —', a.vega)

@@ -61,10 +61,14 @@ const num = t => parseFloat(String(t).replace(/[^0-9.\-]/g, ''));
   // Lista VEGA 24-nov-2026: 5 llantas de VEGA quedaron con existencia 0. Carlos (25-nov): VEGA/Servillantas sirven para medir precio y margen de Chavitar aunque no haya existencia.
   // Las 4 con precio en la lista se guardan en VEGA_REF (solo referencia, no son renglon); las 2 que ya ni vienen en la lista no tienen referencia.
   const SIN_RENGLON_VEGA = ['205/60R16BLA', '215/50R17BLA', '225/55R17BLA', '235/40R18BLA', '245/75R16BLA', '33X1250R18MUDBK', '35X1250R20MURHA'];   // solo referencia VEGA_REF (lista 5-dic-2026)
-  const SIN_EQ_VIVO = ['245/75R16ATBLAH'];   // su unico equivalente VEGA ya no viene en la lista: precio propio
-  const EQ_PARCIAL = ['245/75R16ATBLAH', '275/55R20ATBLA'];
+  // Lista Servillantas 14-dic-2026: 19 Chavitar quedaron sin su gemela de Servillantas (ya no viene en la lista): usan su precio propio.
+  const SERV_14DIC_SIN_GEMELA = ['215/60R17ARC', '215/55R18ATLAS', '235/50R18GRD', '235/60R18GRD', '275/45R20ILINK', '235/55R19MK', '185/65R15SAF', '185/65R14VIN', '185/65R15VIN', '195/55R15VIN', '195/R15VIN', '225/60R17VIN', '235/70R16WIN', '185/55R15VIN', '215/55R18VIN', '225/40R18VIN', '225/45R18VIN', '225/55R18VIN', '235/70R16ATWIN'];
+  // 3 Chavitar cuya gemela de Servillantas conserva la clave y el precio pero la lista le cambio la marca (GUTEROAD->APLUS, LANVIGATOR->PRAXENT, MAZZINI->BROADPEAK): se siguen midiendo contra ella, pero ya no salen juntas al buscar por la marca de la Chavitar.
+  const GEMELA_OTRA_MARCA = ['245/45R20GRD', '215/70R16LAN', '225/55R19MAZZ'];
+  const SIN_EQ_VIVO = ['245/75R16ATBLAH'].concat(SERV_14DIC_SIN_GEMELA);   // su unico equivalente ya no viene en la lista: precio propio
+  const EQ_PARCIAL = ['245/75R16ATBLAH', '275/55R20ATBLA'].concat(SERV_14DIC_SIN_GEMELA);
   const vivas = linked.filter(c => eqReal(c).length > 0);
-  ok('A5 los equivalentes tienen precio hoy (en el catálogo o como referencia VEGA_REF), salvo 2 gemelas que ya ni vienen en las listas (VEGA 5-dic-2026 / 24-nov-2026)', linked.filter(c => eqLive(c).length !== c.eq.length).map(c => c.cve).sort().join() === EQ_PARCIAL.slice().sort().join() && linked.filter(c => eqReal(c).length === 0).map(c => c.cve).sort().join() === SIN_RENGLON_VEGA.concat(SIN_EQ_VIVO).sort().join(), linked.filter(c => eqLive(c).length !== c.eq.length).map(c => c.cve));
+  ok('A5 los equivalentes tienen precio hoy (en el catálogo o como referencia VEGA_REF), salvo las gemelas que ya ni vienen en las listas (VEGA 5-dic-2026 / 24-nov-2026 y Servillantas 14-dic-2026)', linked.filter(c => eqLive(c).length !== c.eq.length).map(c => c.cve).sort().join() === EQ_PARCIAL.slice().sort().join() && linked.filter(c => eqReal(c).length === 0).map(c => c.cve).sort().join() === SIN_RENGLON_VEGA.concat(SIN_EQ_VIVO).sort().join(), linked.filter(c => eqLive(c).length !== c.eq.length).map(c => c.cve));
   ok('A5a VEGA_REF: 9 llantas, ninguna está también en VEGA (no se duplican renglones)', w.VEGA_REF.length === 9 && w.VEGA_REF.every(r => !w.VEGA.some(v => v.cve === r.cve)), w.VEGA_REF.map(r => r.cve));
   ok('A5b las 7 sin renglón VEGA salen con badge CHAV, precio = referencia VEGA sin existencia ÷ 0.875, nota amarilla para el asesor y SIN renglón de VEGA', SIN_RENGLON_VEGA.every(cv => { const c = C.find(o => o.cve === cv); const rows = buscar(r, c.medida, c.marca); const fila = rows.find(x => x.querySelector('.badd').getAttribute('data-cve') === c.cve + '@CHAV'); const refs = eqLive(c).map(e => e.costo / 0.875); const esperado = redondea(Math.min(...refs)); const hayVega = rows.some(x => prov(x) === 'VEGA' && c.eq.some(e => kRowOf(x) === e[1])); return fila && prov(fila) === 'CHAV' && Math.abs(precioFila(fila) - esperado) < 0.011 && /Confirma con Chavitar que la tenga/.test(fila.textContent) && !hayVega; }));
   ok('A5c la nota NO sale en las Chavitar con equivalente con existencia ni en las solo-Chavitar', (() => { const x = C.find(o => eqReal(o).length > 0), s = C.find(o => !(o.eq && o.eq.length)); return [x, s].every(c => { const f = buscar(r, c.medida, c.marca).find(y => y.querySelector('.badd').getAttribute('data-cve') === c.cve + '@CHAV'); return f && !/Confirma con Chavitar que la tenga/.test(f.textContent); }); })());
@@ -93,7 +97,7 @@ const num = t => parseFloat(String(t).replace(/[^0-9.\-]/g, ''));
     const kRow = x => x.querySelector('.badd').getAttribute('data-cve');
     const filasChav = comp.map(o => rows.find(x => prov(x) === 'CHAV' && kRow(x) === o.cve + '@CHAV'));
     const filasEq = [...claves].map(k => { const [p, kk] = k.split('|'); return rows.find(x => prov(x) === p && kRow(x).split('@')[0] === kk); });
-    if (filasChav.some(x => !x) || filasEq.some(x => !x)) { malOrden.push([c.cve, 'falta fila en resultados']); continue; }
+    if (filasChav.some(x => !x) || filasEq.some(x => !x)) { if (comp.every(o => GEMELA_OTRA_MARCA.indexOf(o.cve) >= 0)) continue; malOrden.push([c.cve, 'falta fila en resultados']); continue; }
     nGrupos += comp.length;
     const miembros = filasChav.concat(filasEq);
     const costoDe = x => { const p = prov(x), k = kRow(x).split('@')[0]; return p === 'CHAV' ? w.CHAVITAR.find(o => o.cve === k).costo * 1.16 : p === 'SERV' ? w.DATA.find(d => d.cve === k).precio : w.VEGA.find(d => d.cve === k).costo; };
@@ -120,7 +124,7 @@ const num = t => parseFloat(String(t).replace(/[^0-9.\-]/g, ''));
     }
     for (const k of claves) { const [p, kk] = k.split('|'); const fe = filasEq.find(x => prov(x) === p && kRow(x).split('@')[0] === kk); const base = p === 'SERV' ? w.DATA.find(d => d.cve === kk).precio : w.VEGA.find(d => d.cve === kk).costo; if (Math.abs(precioFila(fe) - redondea(base / 0.875)) > 0.011) malOtros.push([c.cve, kk, precioFila(fe), base / 0.875]); }
   }
-  ok('B1 las 195 llantas con equivalente vivo (203 menos las 7 sin renglón de VEGA, que solo tienen referencia de precio, y la 1 sin equivalente) salen junto a su equivalente (incluye los grupos donde dos Chavitar comparten equivalente)', nGrupos === 195 && nGrupos === vivas.length && nCompartidos > 0, [nGrupos, nCompartidos, malOrden.slice(0, 3)]);
+  ok('B1 las 173 llantas con equivalente vivo (203 menos las 7 sin renglón de VEGA, que solo tienen referencia de precio, las 20 sin equivalente y las 3 cuya gemela cambió de marca) salen junto a su equivalente (incluye los grupos donde dos Chavitar comparten equivalente)', nGrupos === 173 && nGrupos === vivas.length - GEMELA_OTRA_MARCA.length && nCompartidos > 0, [nGrupos, nCompartidos, malOrden.slice(0, 3)]);
   ok('B2 cada grupo va ordenado por costo para nosotros (más barata arriba; Chavitar primero si empata)', malOrden.length === 0, malOrden.slice(0, 3));
   ok('B3 hay casos de los tres tipos (Chavitar más barata, más cara, empate) — la prueba es válida', nChavMasBarata > 0 && nChavMasCara > 0, { nChavMasBarata, nChavMasCara, nEmpate });
   ok('B4 una sola franja "✅ COMPRAR EN …" por grupo, en la más barata; las otras solo "Margen X%"', malFranja.length === 0, malFranja.slice(0, 3));
@@ -229,7 +233,7 @@ const num = t => parseFloat(String(t).replace(/[^0-9.\-]/g, ''));
     ok('H3 la solo-Chavitar conserva su descripción propia', malSolo.length === 0, malSolo.slice(0, 3));
     const ans = w.CHAVITAR.find(c => c.cve === '195/55R15ANS');
     ok('H4 caso real ANSU: Chavitar = "195/55R15 OPTECO A1 85V", igual que la de Servillantas', w.chavItemCarrito(ans, 'x', ans.cve + '@CHAV').desc === '195/55R15 OPTECO A1 85V', w.chavItemCarrito(ans, 'x', ans.cve + '@CHAV').desc);
-    ok('H5 ya no quedan descripciones con dos modelos ("/") en las llantas con equivalente', linked.every(c => !/ \/ /.test(w.chavItemCarrito(c, 'x', c.cve + '@CHAV').desc)) , linked.filter(c => / \/ /.test(w.chavItemCarrito(c, 'x', c.cve + '@CHAV').desc)).map(c => c.cve).slice(0, 3));
+    ok('H5 ya no quedan descripciones con dos modelos ("/") en las llantas con equivalente', linked.filter(c => eqLive(c).length > 0).every(c => !/ \/ /.test(w.chavItemCarrito(c, 'x', c.cve + '@CHAV').desc)) , linked.filter(c => eqLive(c).length > 0 && / \/ /.test(w.chavItemCarrito(c, 'x', c.cve + '@CHAV').desc)).map(c => c.cve).slice(0, 3));
   }
 
   console.log('\n=== CH-F. GUARDADO (SHEET, FIREBASE), WHATSAPP Y PDF ===');
