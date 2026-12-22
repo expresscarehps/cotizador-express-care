@@ -28,10 +28,10 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 
   // ── 1. Datos ──
   const mto = AY.filter(d => d.mto);
-  ok('1 hay 397 llantas con precio MTO (276 que también vienen en la lista Nov + 121 solo MTO)', mto.length === 397 && mto.filter(d => d.lista).length === 276 && mto.filter(d => !d.lista).length === 121, [mto.length]);
-  ok('2 solo son BFGOODRICH y UNIROYAL (213 Uniroyal, 184 BFGoodrich)', mto.every(d => d.marca === 'BFGOODRICH' || d.marca === 'UNIROYAL') && mto.filter(d => d.marca === 'UNIROYAL').length === 213, mto.length);
+  ok('1 hay 418 llantas con precio MTO (278 que también vienen en la lista Nov + 140 solo MTO; lista MTO del 1 dic 2026)', mto.length === 418 && mto.filter(d => d.lista).length === 278 && mto.filter(d => !d.lista).length === 140, [mto.length]);
+  ok('2 solo son BFGOODRICH y UNIROYAL (215 Uniroyal, 203 BFGoodrich)', mto.every(d => d.marca === 'BFGOODRICH' || d.marca === 'UNIROYAL') && mto.filter(d => d.marca === 'UNIROYAL').length === 215, mto.length);
   ok('3 ninguna llanta MTO queda marcada Descontinuada / Futuro lanzamiento', mto.every(d => d.est === ''), mto.filter(d => d.est !== '').map(d => d.cve).slice(0, 5));
-  ok('4 el precio MTO es menor que la lista cuando vienen las dos (61%-65%)', mto.filter(d => d.lista).every(d => d.mto / d.lista > 0.6 && d.mto / d.lista < 0.66));
+  ok('4 el precio MTO es menor que la lista cuando vienen las dos (51%-69%; con la lista del 1 dic salen 3 fuera del 61%-65% anterior: AY03883 51%, AY94777 54%, AY25864 68%)', mto.filter(d => d.lista).every(d => d.mto / d.lista > 0.5 && d.mto / d.lista < 0.69));
 
   // ── 2. BFGoodrich que está en las dos listas: gana MTO ──
   const a = por.AY06462;   // BFGoodrich 155/80R15: lista Nov $2,727, MTO $1,729
@@ -46,26 +46,26 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   w.pago = 'contado';
 
   // ── 3. Solo-MTO: aparece en la búsqueda, sin aviso, con el precio de costo + margen + IVA ──
-  const u = por.AY73090;   // Uniroyal 245/45R17 solo MTO, costo $2,195
-  ok('9 AY73090 (Uniroyal 245/45R17) existe, es solo MTO y viene normal', u && u.mto === 2195 && !u.lista && u.est === '' && u.medida === '245/45R17', u);
+  const u = por.AY73090;   // Uniroyal 245/45R17 solo MTO, costo $2,537 (lista MTO 1 dic 2026; antes $2,195)
+  ok('9 AY73090 (Uniroyal 245/45R17) existe, es solo MTO y viene normal', u && u.mto === 2537 && !u.lista && u.est === '' && u.medida === '245/45R17', u);
   await buscar('245/45R17');
   ok('10 aparece en la búsqueda 245/45R17', filas().indexOf(u) >= 0, filas().length);
   ok('11 sin ningún aviso de estatus en el resultado', !/DESCONTINUADA|Sobre pedido|hasta agotar/.test(doc.getElementById('res').textContent));
   const filaU = Array.from(doc.querySelectorAll('#res .ri')).find(r => r.querySelector('.ochk') && r.querySelector('.ochk').getAttribute('data-cve') === 'AY73090');
   const txt = filaU ? filaU.querySelector('.rp').textContent.replace(/[^0-9.]/g, '') : '';
-  ok('12 el precio que se ve en pantalla = ' + (2195 / 0.875 * 1.16).toFixed(2), filaU && Math.abs(parseFloat(txt) - 2195 / 0.875 * 1.16) < 1.01, txt);
+  ok('12 el precio que se ve en pantalla = ' + (2537 / 0.875 * 1.16).toFixed(2), filaU && Math.abs(parseFloat(txt) - 2537 / 0.875 * 1.16) < 1.01, txt);
 
   // ── 4. Carrito: marca, costo y margen para Hoja1 ──
   ok('13 se agrega al carrito', await agregar('AY73090'), llantas().length);
   const l = llantas()[0];
-  ok('14 la línea queda como MTO con costo 2195 y precio = costo / 0.875 × 1.16 (1 llanta)', l.isMto === true && l.pb === 2195 && cerca(l.precio, 2195 / 0.875 * 1.16), [l.isMto, l.pb, l.precio]);
+  ok('14 la línea queda como MTO con costo 2537 y precio = costo / 0.875 × 1.16 (1 llanta)', l.isMto === true && l.pb === 2537 && cerca(l.precio, 2537 / 0.875 * 1.16), [l.isMto, l.pb, l.precio]);
   const datos = w.armarDatosCotizacion(llantas(), [], [], []);
   const fila = datos.items.find(i => i.noParte === 'AY73090');
-  ok('15 lo que se guarda en Hoja1: proveedor AYALA, costo 2,195, margen 12.5%', fila && fila.proveedor === 'AYALA' && /2,?195/.test(fila.costo) && fila.margen === '12.5%', fila);
+  ok('15 lo que se guarda en Hoja1: proveedor AYALA, costo 2,537, margen 12.5%', fila && fila.proveedor === 'AYALA' && /2,?537/.test(fila.costo) && fila.margen === '12.5%', fila);
   w.setQty(l.id, 4); await wait(40);
-  ok('16 con 4 llantas lleva el recargo de instalación completo (+$120), sin descuento Michelin', cerca(llantas()[0].precio, 2195 / 0.875 * 1.16 + 120), llantas()[0].precio);
+  ok('16 con 4 llantas lleva el recargo de instalación completo (+$120), sin descuento Michelin', cerca(llantas()[0].precio, 2537 / 0.875 * 1.16 + 120), llantas()[0].precio);
   w.pago = 'meses'; w.recalcPVP(); await wait(50);
-  ok('17 a meses el cálculo se rehace: (costo / 0.875 × 1.16 × 1.05) + 120', cerca(llantas()[0].precio, 2195 / 0.875 * 1.16 * 1.05 + 120), llantas()[0].precio);
+  ok('17 a meses el cálculo se rehace: (costo / 0.875 × 1.16 × 1.05) + 120', cerca(llantas()[0].precio, 2537 / 0.875 * 1.16 * 1.05 + 120), llantas()[0].precio);
   w.pago = 'contado'; w.recalcPVP(); await wait(50);
   w.removeCartItem(llantas()[0].id); await wait(30);
 

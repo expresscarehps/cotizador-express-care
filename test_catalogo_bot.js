@@ -51,7 +51,7 @@ const r2 = x => Math.round(x * 100) / 100;
   const ay = w.AYALA.find(x => x.cve === 'AY26387'), ayd = cat.find(d => d.clave === 'AY26387');
   ok('11 AYALA de lista: contado = lista × 0.75 × 1.16 (AY26387, lista ' + ay.lista + ' → ' + r2(ay.lista * 0.75 * 1.16) + ')', r2(ayd.precio_contado) === r2(ay.lista * 0.75 * 1.16), ayd.precio_contado);
   const mtoDoc = cat.find(d => d.clave === 'AY73090');
-  ok('11b AYALA lista MTO solo-MTO (AY73090 Uniroyal, costo 2195): contado = costo / 0.875 × 1.16 = ' + r2(2195 / 0.875 * 1.16) + ' y meses × 1.05', mtoDoc && mtoDoc.tipo_precio === 'costo' && mtoDoc.base_precio === 2195 && r2(mtoDoc.precio_contado) === r2(2195 / 0.875 * 1.16) && r2(mtoDoc.precio_meses) === r2(2195 / 0.875 * 1.16 * 1.05), mtoDoc);
+  ok('11b AYALA lista MTO solo-MTO (AY73090 Uniroyal, costo 2537): contado = costo / 0.875 × 1.16 = ' + r2(2537 / 0.875 * 1.16) + ' y meses × 1.05', mtoDoc && mtoDoc.tipo_precio === 'costo' && mtoDoc.base_precio === 2537 && r2(mtoDoc.precio_contado) === r2(2537 / 0.875 * 1.16) && r2(mtoDoc.precio_meses) === r2(2537 / 0.875 * 1.16 * 1.05), mtoDoc);
 
   console.log('\n=== CB-3. Contra el CARRITO REAL del cotizador (botón +) ===');
   const muestra = []; const porProv = { SERV: [], VEGA: [], AYALA: [], CHAV: [] }; cat.forEach(d => porProv[d.proveedor].push(d));
