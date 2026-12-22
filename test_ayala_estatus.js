@@ -30,12 +30,12 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 
   // ── A. Datos: el estatus de cada llanta coincide con la lista real ──
   const cuenta = { '': 0, D: 0, DI: 0, FL: 0, OE: 0 }; AY.forEach(d => { cuenta[d.est] = (cuenta[d.est] || 0) + 1; });
-  ok('A1 el catálogo AYALA tiene 4,230 llantas (4,090 de la lista Nov + 140 solo MTO)', AY.length === 4230, AY.length);
-  ok('A2 Descontinuado = 2,564', cuenta.D === 2564, cuenta);
-  ok('A3 Descontinuado con inventario = 66', cuenta.DI === 66, cuenta);
-  ok('A4 Futuro lanzamiento = 58', cuenta.FL === 58, cuenta);
+  ok('A1 el catálogo AYALA tiene 4,228 llantas (4,088 de la lista general del 24 nov + 140 solo MTO)', AY.length === 4228, AY.length);
+  ok('A2 Descontinuado = 2,604', cuenta.D === 2604, cuenta);
+  ok('A3 Descontinuado con inventario = 51', cuenta.DI === 51, cuenta);
+  ok('A4 Futuro lanzamiento = 43', cuenta.FL === 43, cuenta);
   ok('A5 Orden especial = 78', cuenta.OE === 78, cuenta);
-  ok('A6 Normales (sin estatus) = 1,464', cuenta[""] === 1464, cuenta);
+  ok('A6 Normales (sin estatus) = 1,452', cuenta[""] === 1452, cuenta);
   ok('A7 ejemplos de la lista Nov: AY55632 = OE, AY26387 = normal', porCve.AY55632.est === 'OE' && porCve.AY26387.est === '', [porCve.AY55632.est, porCve.AY26387.est]);
 
   // medidas (cadena exacta) y cuántas llantas AYALA tienen
@@ -103,7 +103,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ['MICHELIN', 'BFGOODRICH', 'UNIROYAL'].forEach((m, k) => {
     ok('H' + (k + 1) + ' ' + m + ': skus = llantas que se ofrecen y nivel según la regla', R[m].skus === ofrece[m] && R[m].rotacion === nivel(ofrece[m]), [R[m], ofrece[m]]);
   });
-  ok('H4 cifras esperadas hoy: MICHELIN 845, BFGOODRICH 519, UNIROYAL 244 (las tres 🔥 alta)', R.MICHELIN.skus === 845 && R.BFGOODRICH.skus === 519 && R.UNIROYAL.skus === 244 && R.UNIROYAL.rotacion === 'alta', [R.MICHELIN.skus, R.BFGOODRICH.skus, R.UNIROYAL.skus]);
+  ok('H4 cifras esperadas hoy: MICHELIN 829, BFGOODRICH 508, UNIROYAL 244 (las tres 🔥 alta)', R.MICHELIN.skus === 829 && R.BFGOODRICH.skus === 508 && R.UNIROYAL.skus === 244 && R.UNIROYAL.rotacion === 'alta', [R.MICHELIN.skus, R.BFGOODRICH.skus, R.UNIROYAL.skus]);
   const sel = id => doc.getElementById(id);
   const qd = sel('qd'); const q = sel('qm'); q.value = '';
   if (qd) {
