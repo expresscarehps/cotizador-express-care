@@ -109,8 +109,11 @@ const toasts = w => Array.from(w.document.body.children).filter(e => e.tagName =
 
   console.log('\n— H. Una actualización que llega mientras se escribe no pisa el campo');
   N = nube(); w = abrir('cotizador_dev.html'); await esperar(60); w.margenConectar(N.api(), ADMIN); await esperar(40);
+  w.setTab('config');   // hay que abrir la pestaña: un campo oculto no puede tener el cursor
   const inp = campo(w, 'tope_pct'); inp.focus(); inp.value = '8'; w.margenRecibir({ dritek_ceramica: 50, dritek_semimetalica: 50, tope_pct: 90, piso_pct: 35 });
-  ok('H1 el campo enfocado conserva lo que se está tecleando', inp.value === '8', inp.value);
+  ok('H1 el campo enfocado conserva lo que se está tecleando', w.document.activeElement === inp && inp.value === '8', inp.value);
+  inp.blur(); w.margenRecibir({ dritek_ceramica: 50, dritek_semimetalica: 50, tope_pct: 90, piso_pct: 35 });
+  ok('H2 al salir del campo sí se actualiza', inp.value === '90', inp.value);
 
   console.log('\n— I. Lo que ya funcionaba no cambia');
   w = abrir('cotizador_dev.html', '?test=1'); await esperar(100); w.setTallerSvc('frenos', null);

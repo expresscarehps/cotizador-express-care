@@ -1,7 +1,25 @@
-// Pruebas de apps_script_11_oct_26_ref_historico.js con un Sheet simulado (usa una copia real de Hoja1).
-// Uso: node test_ref_historico.js <hoja1_filas.json>
+// Pruebas de apps_script_11_oct_26_ref_historico.js con un Sheet simulado.
+// Uso: node test_ref_historico.js [hoja1_filas.json]
+// Sin archivo usa una Hoja1 INVENTADA (sin datos de clientes) del mismo tamaño que la de la corrida real del 11 oct.
 const fs = require('fs'), vm = require('vm'), assert = require('assert');
-const FILAS = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+const FILAS = process.argv[2] ? JSON.parse(fs.readFileSync(process.argv[2], 'utf8')) : hojaInventada();
+
+// 1,966 cotizaciones de 1 a 3 renglones; 67 ya con Ref; la fila 1220 es un renglón sin fecha con #ERROR!
+function hojaInventada() {
+  const vacia = () => new Array(24).fill('');
+  const enc = vacia(); enc[0] = 'Fecha'; enc[2] = 'Cliente'; enc[17] = 'Folio'; enc[18] = 'Ref'; enc[19] = 'Grupo'; enc[20] = 'Versión'; enc[21] = 'Vigente';
+  const m = [enc];
+  for (let k = 0; k < 1966; k++) {
+    if (m.length === 1219) { const x = vacia(); x[9] = '#ERROR!'; m.push(x); }
+    for (let j = 0; j <= k % 3; j++) {
+      const f = vacia(); f[9] = 'Producto ' + j;
+      if (j === 0) { f[0] = (1 + k % 28) + '/' + (7 + k % 4) + '/2026 10:' + String(k % 60).padStart(2, '0') + ' a.m.'; f[2] = 'Cliente Inventado ' + k; f[15] = 1000 + k; if (k % 50 === 0) f[17] = 'EXPCARE-' + k; }
+      if (k >= 1899) { const ref = '1010-Z' + String(k).padStart(4, '0'); f[18] = ref; f[19] = ref; f[20] = 1; f[21] = 'SI'; }
+      m.push(f);
+    }
+  }
+  return m;
+}
 const SRC = fs.readFileSync(__dirname + '/apps_script_11_oct_26_ref_historico.js', 'utf8');
 let ok = 0, fail = 0;
 function t(n, f) { try { f(); ok++; console.log('  ✔ ' + n); } catch (e) { fail++; console.log('  ✘ ' + n + '\n      ' + e.message.split('\n')[0]); } }

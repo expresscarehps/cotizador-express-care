@@ -19,6 +19,9 @@ catch (e) { console.log('⏭ jsdom no instalado (npm i jsdom) — no se corrió 
 let passed = 0, failed = 0;
 // jsPDF no carga en jsdom: el PDF falla DESPUÉS de guardar (a propósito); no debe tumbar la prueba
 process.on('unhandledRejection', () => {});
+// si la prueba se corta antes del resumen, cuenta como FALLA (antes terminaba como si nada)
+let terminada = false;
+process.on('exit', () => { if (!terminada) { console.log('  ❌ LA PRUEBA SE CORTÓ ANTES DE TERMINAR'); process.exitCode = 1; } });
 function ok(name, cond, extra) {
   if (cond) { console.log('  ✅ ' + name); passed++; }
   else { console.log('  ❌ ' + name + (extra !== undefined ? ' → ' + JSON.stringify(extra) : '')); failed++; }
@@ -359,7 +362,7 @@ const textoLetrero = r => $(r, 'estado-guardado').textContent;
     const so = r.sheet()[0].body.origen, ao = r.aviso()[0].body.origen;
     ok('L2 con No. de orden: el aviso lleva "Auto en servicio #2319", igual que el Sheet', so === 'Auto en servicio #2319' && ao === so, { so, ao });
     const p = r.aviso()[0].body;
-    ok('L3 el resto del aviso no cambió (mismos 10 campos + origen)', ['telefono','cliente','folio','asesor','total','ref','grupo','versionCotizacion','fuente','version','origen'].every(k => k in p) && Object.keys(p).length === 11, Object.keys(p));
+    ok('L3 el aviso lleva sus 13 campos (los 10 de siempre + origen + servicios y servicio para el botón de cita)', ['telefono','cliente','folio','asesor','total','ref','grupo','versionCotizacion','fuente','version','origen','servicios','servicio'].every(k => k in p) && Object.keys(p).length === 13, Object.keys(p));
     ok('L4 la versión de la página es nueva (no "fase1")', /^(dev|prod) 2026-1[0-2]-\d\d \w+/.test(p.version) && !/fase1/.test(p.version), p.version);
   }
   {
@@ -492,19 +495,26 @@ const textoLetrero = r => $(r, 'estado-guardado').textContent;
   // ══════════════════════════════════════════════════════════
   console.log('\n=== F1-O. COLUMNA "MARCA" EN LO QUE SE MANDA AL SHEET ===');
   {
-    const r = abrir({ confirm: true }); await esperar(80);
-    llenar(r);
-    const it = r.w.AYALA[5];
-    r.w.cart.push({ id: 'oc', t: 'l', desc: it.desc, marca: it.marca, precio: 2000, precioBase: 2000, pb: 1500, qty: 4, pid: null, cve: it.cve, isAyala: true, isVega: false, rinCat: it.rin });
-    r.w.cart.push({ id: 'om', t: 'l', desc: '205/55R16 LLANTA PROVEEDORSECRETO', marca: 'jk  tyre', prov: 'ProveedorSecreto SA', otro: true, precio: 1500, precioBase: 1500, pb: 1000, qty: 1, pid: null, rinCat: 16 });
-    r.w.generarWA(); await copiar(r);
-    const items = r.sheet()[0].body.items;
-    const llantas = items.filter(x => x.tipo === 'Llantas' && (x.proveedor || x.noParte));
-    const cat = llantas.find(x => x.noParte === it.cve), man = llantas.find(x => /PROVEEDORSECRETO/.test(x.producto));
+    // Desde que 2 llantas distintas sueltas se cotizan como OPCIONES, cada caso va en su propia cotización
+    const guardar = async (llanta) => {
+      const r = abrir({ confirm: true }); await esperar(80);
+      llenar(r);
+      r.w.cart.push(llanta(r));
+      r.w.generarWA(); await copiar(r);
+      return { r, body: r.sheet()[0] && r.sheet()[0].body };
+    };
+    let it;
+    const c = await guardar(r => { it = r.w.AYALA[5]; return { id: 'oc', t: 'l', desc: it.desc, marca: it.marca, precio: 2000, precioBase: 2000, pb: 1500, qty: 4, pid: null, cve: it.cve, isAyala: true, isVega: false, rinCat: it.rin }; });
+    const m = await guardar(() => ({ id: 'om', t: 'l', desc: '205/55R16 LLANTA PROVEEDORSECRETO', marca: 'jk  tyre', prov: 'ProveedorSecreto SA', otro: true, precio: 1500, precioBase: 1500, pb: 1000, qty: 1, pid: null, rinCat: 16 }));
+    ok('O0 las dos cotizaciones sí se guardan', !!c.body && !!m.body, { cat: c.r.alerts, man: m.r.alerts });
+    const itemsC = (c.body && c.body.items) || [], itemsM = (m.body && m.body.items) || [];
+    const esLlanta = x => x.tipo === 'Llantas' && (x.proveedor || x.noParte);
+    const cat = itemsC.filter(esLlanta).find(x => x.noParte === it.cve), man = itemsM.filter(esLlanta).find(x => /PROVEEDORSECRETO/.test(x.producto));
     ok('O1 llanta de catálogo: el Sheet recibe su marca en MAYÚSCULAS', cat && cat.marca === String(it.marca).toUpperCase(), cat);
     ok('O2 llanta manual: manda la MARCA (mayúsculas, espacios limpios), nunca el proveedor', man && man.marca === 'JK TYRE' && !/ProveedorSecreto/i.test(man.marca), man);
-    ok('O3 los renglones que no son llanta (servicios) no llevan marca', items.filter(x => !(x.proveedor || x.noParte) ).every(x => !x.marca), items.filter(x => x.marca));
-    ok('O4 el nombre del proveedor manual no viaja en ningún campo', !/ProveedorSecreto SA/i.test(JSON.stringify(r.sheet()[0].body)));
+    const otros = itemsC.concat(itemsM).filter(x => !(x.proveedor || x.noParte));
+    ok('O3 los renglones que no son llanta (servicios) no llevan marca', otros.every(x => !x.marca), otros.filter(x => x.marca));
+    ok('O4 el nombre del proveedor manual no viaja en ningún campo', !/ProveedorSecreto SA/i.test(JSON.stringify(m.body || {})));
   }
 
   // ══════════════════════════════════════════════════════════
@@ -670,5 +680,6 @@ const textoLetrero = r => $(r, 'estado-guardado').textContent;
   console.log(`\n${'='.repeat(45)}`);
   console.log(`TOTAL: ${passed + failed} | ✅ ${passed} OK | ❌ ${failed} FALLIDAS`);
   if (failed === 0) console.log('🎉 Fase 1: comportamiento verificado'); else console.log('⚠️  Revisar antes de entregar');
+  terminada = true;
   process.exit(failed ? 1 : 0);
 })();

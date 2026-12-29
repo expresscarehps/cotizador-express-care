@@ -1,7 +1,16 @@
 // ── TEST — el catálogo del bot coincide AL CENTAVO con el cotizador (11 oct 2026) ──
 // Uso: node test_catalogo_bot.js [html] [catalogo.json] [reglas.json]
-const fs = require('fs');
-const HTML = process.argv[2] || './cotizador_dev.html', CAT = process.argv[3] || './catalogo_llantas_bot.json', REG = process.argv[4] || './reglas_precios_bot.json';
+// Sin catálogo: lo genera al momento con generar_catalogo_bot.js en una carpeta temporal. Eso revisa al GENERADOR,
+// no lo que está cargado en Firestore (para eso, pasar los .json que se cargaron).
+const fs = require('fs'), os = require('os'), path = require('path'), { execFileSync } = require('child_process');
+const HTML = process.argv[2] || './cotizador_dev.html';
+let CAT = process.argv[3], REG = process.argv[4];
+if (!CAT) {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'catbot-'));
+  execFileSync(process.execPath, [path.join(__dirname, 'generar_catalogo_bot.js'), HTML, tmp], { stdio: 'pipe' });
+  CAT = path.join(tmp, 'catalogo_llantas_bot.json'); REG = path.join(tmp, 'reglas_precios_bot.json');
+  console.log('(catálogo generado al momento desde ' + HTML + ')');
+}
 const { JSDOM, VirtualConsole } = require('jsdom');
 let passed = 0, failed = 0;
 function ok(n, c, x) { if (c) { console.log('  ✅ ' + n); passed++; } else { console.log('  ❌ ' + n + (x !== undefined ? ' → ' + JSON.stringify(x).slice(0, 400) : '')); failed++; } }
