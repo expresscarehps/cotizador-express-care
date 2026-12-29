@@ -624,7 +624,8 @@ label.chk-sin-nombre input:checked + span{color:var(--val-dark-blue);font-weight
     <div class="g2">
       <div><label id="lbl-nombre"><span id="lbl-nombre-txt">Nombre</span> <span class="req">*</span></label><input type="text" id="cli-nombre" required="" placeholder="Nombre del cliente">
         <label class="chk-sin-nombre"><input type="checkbox" id="cli-sin-nombre"><span>Sin nombre (solo trae teléfono)</span></label></div>
-      <div><label id="lbl-tel">Teléfono (10 dígitos) <span class="req" id="req-tel">*</span></label><input type="tel" id="cli-tel" required="" oninput="this.value=normalizarTelefono(this.value)" maxlength="16" placeholder="614 000 0000" inputmode="numeric" pattern="[0-9]{10}"></div>
+      <div><label id="lbl-tel">Teléfono (10 dígitos) <span class="req" id="req-tel">*</span></label><input type="tel" id="cli-tel" required="" oninput="this.value=normalizarTelefono(this.value);actualizarBotonNumeroWA()" maxlength="16" placeholder="614 000 0000" inputmode="numeric" pattern="[0-9]{10}">
+        <button type="button" id="btn-tel-wa" onclick="copiarNumeroWA()" style="display:none;margin-top:6px;width:100%;box-sizing:border-box;padding:7px 8px;font-size:12px;font-weight:600;color:#0b6b3a;background:#eefaf2;border:1.5px solid #9fd8b6;border-radius:7px;cursor:pointer"></button></div>
     </div>
     <div class="g2">
       <div>
@@ -1088,7 +1089,7 @@ var MODO_PRUEBA = (typeof window!=='undefined' && window.location && /[?&]test=1
 // Se detecta por el nombre del archivo: en dev, el aviso real a GHL pide confirmación explícita
 // (para no etiquetar clientes reales por accidente). También viaja en el aviso como "fuente".
 var ES_DEV = (typeof window!=='undefined' && window.location && /dev\.html?$/i.test(window.location.pathname||''));
-var VERSION_PAGINA = 'dev 2026-12-28 Filtro de aceite con precio mínimo ($90; $85 con mineral); dev 2026-12-22 Cambio de aceite: el texto dice «Aceites de alta calidad y filtro nuevo» (ya no solo Valvoline); dev 2026-12-22 Lista general AYALA (Michelin/BFGoodrich/Uniroyal) del 24 nov 2026 (13 precios Michelin bajan, 62 estatus cambian, 2 BFGoodrich ya no vienen); dev 2026-12-22 Lista MTO Evolution BFGoodrich/Uniroyal del 1 dic 2026 (118 costos nuevos, 2 llantas entran a MTO, 19 nuevas); dev 2026-12-15 LUXTAMER pasa a gama Económica (antes Muy Económica; solo cambia la etiqueta de gama, no el precio); dev 2026-12-15 Lista Servillantas del 14 dic 2026 (existencias al 10 dic; 1,247 llantas): precios nuevos, 199 llantas nuevas y 170 que ya no vienen; 19 Chavitar sin gemela conservan su precio y margen anteriores; marcas nuevas con gama y demanda recalculada; dev 2026-12-09 Renglón suelto del taller (botón +): ya no sale «Taller - undefined» ni «Subtotal undefined»; va en «Servicio Libre»; dev 2026-12-07 Rectificado (Frenos): con balatas delanteras y traseras la cantidad mínima es 4 piezas (2 por eje; se valida, no se llena sola); dev 2026-12-07 Lista VEGA del 5 dic 2026: precios reales (reemplazan el +5% provisional), 12 llantas nuevas y 35 que ya no vienen; las 2 Chavitar NOVAMAXX 235/75R15 quedan por separado (precio propio de Chavitar, sin enlace a VEGA); dev 2026-12-07 Suspensión: la leyenda al cliente ahora dice «Precio especial en mano de obra» por amortiguadores delanteros y traseros (sin porcentaje); Frenos: con balatas delanteras y traseras el rectificado es obligatorio en la cotización (sale GRATIS); dev 2026-12-02 VEGA subió 5% (BLACKHAWK y HAIDA, todas las medidas; costo x1.05; ILINK no cambia) mientras llega su lista completa; dev 2026-12-01 En Interno el campo Nombre pasa a «No. económico o número de unidad» (acepta solo números); dev 2026-12-01 Se quitó la pestaña Pendientes (la revisión en vivo de n8n quedó apagada); dev 2026-12-01 Origen Interno: teléfono opcional y sin aviso a GHL (botón «Ya la envié» apagado); dev 2026-11-30 Origen: nuevas opciones Flotillas e Interno (autos de la empresa); dev 2026-11-27 Suspensión: 5% de descuento automático en la mano de obra de amortiguadores cuando la cotización lleva exactamente 2 delanteros y 2 traseros (con leyenda en WhatsApp y PDF); dev 2026-11-25 Afinación con dos opciones de bujías (total por opción); márgenes: filtros 30% y bujías 25%; dev 2026-11-25 lista de precios VEGA 24-nov-2026 (1,370 llantas; demanda por marca recalculada; VEGA sin existencia sigue como referencia de precio de Chavitar con nota al asesor); dev 2026-11-23 pestana Pendientes de WhatsApp (solo lectura; lee de Firestore pendientes_prueba/actual; numerito y semaforo en la pestana; aviso de lista vieja a los 20 min); dev 2026-11-23 rectificado de frenos con precio fijo automatico (gratis con balatas delanteras y traseras; por pieza con un solo eje; tarjeta en Config solo administrador); dev 2026-11-19 Chavitar como 4o proveedor de llantas (1,464 llantas; equivalentes con Servillantas/VEGA; comprar en CHAV/SERV/VEGA); dev 2026-11-13 buscador de medidas: ignora la P inicial y ZR=R; frenos con dos opciones de balatas (Opción 1 alto rendimiento (cerámica) / Opción 2 convencionales (semi metálicas)); candado de No. de parte; catalogo Servillantas 14-dic-2026, VEGA 24-nov-2026, AYALA noviembre 2026';
+var VERSION_PAGINA = 'dev 2026-12-28 Cita: el aviso de «Ya la envié» manda qué servicio se cotizó; dev 2026-12-28 Teléfono: botón para copiar el número con +52 1 y buscarlo en WhatsApp; dev 2026-12-28 Filtro de aceite con precio mínimo ($90; $85 con mineral); dev 2026-12-22 Cambio de aceite: el texto dice «Aceites de alta calidad y filtro nuevo» (ya no solo Valvoline); dev 2026-12-22 Lista general AYALA (Michelin/BFGoodrich/Uniroyal) del 24 nov 2026 (13 precios Michelin bajan, 62 estatus cambian, 2 BFGoodrich ya no vienen); dev 2026-12-22 Lista MTO Evolution BFGoodrich/Uniroyal del 1 dic 2026 (118 costos nuevos, 2 llantas entran a MTO, 19 nuevas); dev 2026-12-15 LUXTAMER pasa a gama Económica (antes Muy Económica; solo cambia la etiqueta de gama, no el precio); dev 2026-12-15 Lista Servillantas del 14 dic 2026 (existencias al 10 dic; 1,247 llantas): precios nuevos, 199 llantas nuevas y 170 que ya no vienen; 19 Chavitar sin gemela conservan su precio y margen anteriores; marcas nuevas con gama y demanda recalculada; dev 2026-12-09 Renglón suelto del taller (botón +): ya no sale «Taller - undefined» ni «Subtotal undefined»; va en «Servicio Libre»; dev 2026-12-07 Rectificado (Frenos): con balatas delanteras y traseras la cantidad mínima es 4 piezas (2 por eje; se valida, no se llena sola); dev 2026-12-07 Lista VEGA del 5 dic 2026: precios reales (reemplazan el +5% provisional), 12 llantas nuevas y 35 que ya no vienen; las 2 Chavitar NOVAMAXX 235/75R15 quedan por separado (precio propio de Chavitar, sin enlace a VEGA); dev 2026-12-07 Suspensión: la leyenda al cliente ahora dice «Precio especial en mano de obra» por amortiguadores delanteros y traseros (sin porcentaje); Frenos: con balatas delanteras y traseras el rectificado es obligatorio en la cotización (sale GRATIS); dev 2026-12-02 VEGA subió 5% (BLACKHAWK y HAIDA, todas las medidas; costo x1.05; ILINK no cambia) mientras llega su lista completa; dev 2026-12-01 En Interno el campo Nombre pasa a «No. económico o número de unidad» (acepta solo números); dev 2026-12-01 Se quitó la pestaña Pendientes (la revisión en vivo de n8n quedó apagada); dev 2026-12-01 Origen Interno: teléfono opcional y sin aviso a GHL (botón «Ya la envié» apagado); dev 2026-11-30 Origen: nuevas opciones Flotillas e Interno (autos de la empresa); dev 2026-11-27 Suspensión: 5% de descuento automático en la mano de obra de amortiguadores cuando la cotización lleva exactamente 2 delanteros y 2 traseros (con leyenda en WhatsApp y PDF); dev 2026-11-25 Afinación con dos opciones de bujías (total por opción); márgenes: filtros 30% y bujías 25%; dev 2026-11-25 lista de precios VEGA 24-nov-2026 (1,370 llantas; demanda por marca recalculada; VEGA sin existencia sigue como referencia de precio de Chavitar con nota al asesor); dev 2026-11-23 pestana Pendientes de WhatsApp (solo lectura; lee de Firestore pendientes_prueba/actual; numerito y semaforo en la pestana; aviso de lista vieja a los 20 min); dev 2026-11-23 rectificado de frenos con precio fijo automatico (gratis con balatas delanteras y traseras; por pieza con un solo eje; tarjeta en Config solo administrador); dev 2026-11-19 Chavitar como 4o proveedor de llantas (1,464 llantas; equivalentes con Servillantas/VEGA; comprar en CHAV/SERV/VEGA); dev 2026-11-13 buscador de medidas: ignora la P inicial y ZR=R; frenos con dos opciones de balatas (Opción 1 alto rendimiento (cerámica) / Opción 2 convencionales (semi metálicas)); candado de No. de parte; catalogo Servillantas 14-dic-2026, VEGA 24-nov-2026, AYALA noviembre 2026';
 
 var RIN = {
   'a': {mon:85,  bal:80,  piv:20, h:'Montaje $85 - Balanceo $80 - Pivote $20 por llanta'},
@@ -4566,6 +4567,31 @@ function valorOrigen(){
   if(os) o=o+' #'+os;
   return o;
 }
+// Servicio cotizado, para el botón de cita del calendario que corresponde (27-dic-2026). Sale de donde se capturó
+// cada renglón (las mismas secciones que arman los encabezados del texto de WhatsApp); el asesor no elige nada.
+// Llantas y servicios adicionales = 'llantas'. Los renglones opcionales no cuentan (salvo que todo sea opcional).
+// Servicio Libre: si dice "anticongelante" es ese servicio; lo demás es 'otro'.
+// Los renglones sueltos de «+ Agregar línea» (sin sección) no cuentan si ya hay otro servicio o llantas (decisión de Carlos, 28-dic-2026).
+function serviciosCotizados(){
+  var lista=[], filas=tallerItems.filter(function(i){return tallerLineaOk(i);});
+  var firmes=filas.filter(function(i){return !i.opcional;});
+  if(!firmes.length && !cart.length) firmes=filas;
+  var conSeccion=firmes.filter(function(i){return !!i.tipo;});
+  if(conSeccion.length || cart.length) firmes=conSeccion;
+  function agregar(s){ if(lista.indexOf(s)<0) lista.push(s); }
+  if(cart.length) agregar('llantas');
+  var anticongelante=firmes.some(function(i){return tipoSeccionTaller(i)==='libre' && /anticongelante/i.test(i.concepto);});
+  firmes.forEach(function(i){
+    var t=tipoSeccionTaller(i);
+    if(t==='libre') t=anticongelante?'anticongelante':'otro';
+    agregar(t);
+  });
+  return lista;
+}
+// Calendario que le toca: el del servicio si es uno solo; 'general' si son dos o más, si no se reconoce o si no hay renglones.
+function calendarioDeCita(lista){
+  return (lista.length===1 && lista[0]!=='otro')?lista[0]:'general';
+}
 // Datos del aviso. telefono/cliente/folio son los de siempre (el n8n actual solo lee esos tres);
 // el resto son campos nuevos OPCIONALES que el n8n actual ignora.
 function armarPayloadAviso(){
@@ -4582,6 +4608,9 @@ function armarPayloadAviso(){
     version:VERSION_PAGINA,
     origen:valorOrigen()
   };
+  var _sv=serviciosCotizados();
+  _p.servicios=_sv;
+  _p.servicio=calendarioDeCita(_sv);
   // Con varias opciones no hay un total único: a GHL no se le manda total (solo cuántas opciones)
   if(hayOpciones()){ delete _p.total; _p.opciones=llantasOpc().length; }
   else if(hayOpcionesFrenos()){ delete _p.total; _p.opciones=2; }
@@ -4609,7 +4638,27 @@ function telefonoOpcional(){
   var o=g('cli-origen');
   return !!o && ORIGENES_SIN_TELEFONO.indexOf(o.value)>=0;
 }
+// Número para BUSCAR en WhatsApp: los chats aparecen con "1" antes de la lada (+52 1 614…).
+// Solo cambia lo que se copia: el campo Teléfono (hoja, bots y aviso a GHL) sigue en 10 dígitos.
+function numeroParaWhatsApp(tel){
+  var d=String(tel||'');
+  if(!/^[0-9]{10}$/.test(d)) return '';
+  return '+52 1 '+d.slice(0,3)+' '+d.slice(3,6)+' '+d.slice(6);
+}
+function actualizarBotonNumeroWA(){
+  var b=g('btn-tel-wa'); if(!b) return;
+  var n=numeroParaWhatsApp(v('cli-tel'));
+  b.style.display=n?'block':'none';
+  b.textContent=n?'📋 Copiar para buscar en WhatsApp: '+n:'';
+}
+function copiarNumeroWA(){
+  var n=numeroParaWhatsApp(v('cli-tel')), b=g('btn-tel-wa'); if(!n||!b) return;
+  function listo(){ b.textContent='✓ Número copiado: pégalo en el buscador de WhatsApp'; setTimeout(actualizarBotonNumeroWA,2500); }
+  if(navigator.clipboard){ navigator.clipboard.writeText(n).then(listo).catch(function(){ fb(n); listo(); }); }
+  else { fb(n); listo(); }
+}
 function actualizarTelefonoObligatorio(){
+  actualizarBotonNumeroWA();
   var req=g('req-tel'), tel=g('cli-tel');
   var opc=telefonoOpcional();
   if(req) req.style.display=opc?'none':'';
