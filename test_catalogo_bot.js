@@ -98,17 +98,23 @@ const r2 = x => Math.round(x * 100) / 100;
   cat.filter(d => d.grupo).forEach(d => { (grupos[d.grupo] = grupos[d.grupo] || []).push(d); });
   const G = Object.values(grupos);
   ok('16 hay ' + ch.length + ' llantas Chavitar y todas sus claves existen en el cotizador', ch.length === w.CHAVITAR.length && ch.every(d => w.CHAV_IDX[d.clave]));
-  ok('17 cada grupo tiene exactamente UN documento activo (' + G.length + ' grupos)', G.every(m => m.length >= 2 && m.filter(d => d.activo).length === 1), G.filter(m => m.filter(d => d.activo).length !== 1).slice(0, 2).map(m => m.map(d => d.id)));
+  // 29-dic-2026: el bot NO ofrece Chavitar, así que una Chavitar no puede apagar Serv/VEGA. «Preferido» = el que da nombre al grupo.
+  const pref = m => m.find(d => 'G-' + d.id === m[0].grupo);
+  ok('17 cada grupo tiene su preferido activo y lo que ve el bot (sin Chavitar) nunca queda vacío (' + G.length + ' grupos)', G.every(m => m.length >= 2 && pref(m) && pref(m).activo && m.some(d => d.activo && d.proveedor !== 'CHAV')), G.filter(m => !m.some(d => d.activo && d.proveedor !== 'CHAV')).slice(0, 2).map(m => m.map(d => d.id)));
   const mg = d => 1 - d.base_precio / d.precio_contado;
-  ok('18 el activo de cada grupo es el de MAYOR MARGEN real (empate: Chavitar, luego menor precio) y coincide con el de menor costo', G.every(m => { const a = m.find(d => d.activo); const minCosto = Math.min(...m.map(d => d.base_precio)); return m.every(d => d === a || mg(d) < mg(a) - 1e-4 || (Math.abs(mg(d) - mg(a)) <= 1e-4 && !(d.proveedor === 'CHAV' && a.proveedor !== 'CHAV') && d.precio_contado >= a.precio_contado - 1e-9)) && a.base_precio <= minCosto + 0.005; }));
-  ok('19 los desactivados dicen quién los reemplaza y es un activo del mismo grupo', G.every(m => m.filter(d => !d.activo).every(d => { const a = cat.find(x => x.id === d.desactivado_por); return a && a.activo && a.grupo === d.grupo; })));
+  ok('18 el preferido de cada grupo es el de MAYOR MARGEN real y coincide con el de menor costo', G.every(m => { const a = pref(m); return m.every(d => mg(d) <= mg(a) + 1e-4) && a.base_precio <= Math.min(...m.map(d => d.base_precio)) * 1.001; }), G.filter(m => !m.every(d => mg(d) <= mg(pref(m)) + 1e-4)).slice(0, 2).map(m => m.map(d => d.id)));
+  ok('19 los desactivados dicen quién los reemplaza (un activo del grupo) y una Serv/VEGA nunca es reemplazada por una Chavitar', G.every(m => m.filter(d => !d.activo).every(d => { const a = cat.find(x => x.id === d.desactivado_por); return a && a.activo && a.grupo === d.grupo && (d.proveedor === 'CHAV' || a.proveedor !== 'CHAV'); })));
   ok('20 fuera de los grupos TODO está activo (Serv/VEGA/AYALA sin equivalente y Chavitar solo no se tocan), salvo Chavitar con descripción idéntica a otra Chavitar (se deja la de menor costo)', cat.filter(d => !d.grupo).every(d => (d.activo === true && !d.desactivado_por) || (d.proveedor === 'CHAV' && d.activo === false && d.motivo && cat.some(x => x.id === d.desactivado_por && x.activo && x.medida === d.medida && x.desc === d.desc && x.marca === d.marca && mg(x) >= mg(d) - 1e-4))));
   ok('21 la misma medida en todos los miembros de un grupo (el bot busca por medida exacta)', G.every(m => new Set(m.map(d => d.medida)).size === 1));
   const activos = cat.filter(d => d.activo);
   const clave = d => d.medida + '|' + d.desc.toUpperCase().replace(/\s+/g, ' ');
   const cuenta = {}; activos.forEach(d => { cuenta[clave(d)] = (cuenta[clave(d)] || []).concat(d.proveedor); });
-  const repetidas = activos.filter(d => d.proveedor === 'CHAV' && cuenta[clave(d)].length > 1);
-  ok('22 ninguna llanta Chavitar activa sale repetida con otro proveedor (misma medida y descripción)', repetidas.length === 0, repetidas.slice(0, 3).map(d => d.id));
+  const botVe = activos.filter(d => d.proveedor !== 'CHAV');
+  const cuentaBot = {}; botVe.forEach(d => { cuentaBot[clave(d)] = (cuentaBot[clave(d)] || []).concat(d.proveedor); });
+  const repetidas = botVe.filter(d => new Set(cuentaBot[clave(d)]).size > 1);
+  ok('22 lo que ve el bot no repite la misma medida y descripción con dos proveedores', repetidas.length === 0, repetidas.slice(0, 3).map(d => d.id));
+  const off = cat.filter(d => !d.activo && d.proveedor !== 'CHAV');
+  ok('22b toda Serv/VEGA/AYALA apagada (' + off.length + ') tiene la misma llanta activa en otro proveedor que el bot sí ofrece', off.every(d => { const a = cat.find(x => x.id === d.desactivado_por); return a && a.activo && a.proveedor !== 'CHAV' && a.proveedor !== d.proveedor && a.medida === d.medida; }), off.slice(0, 3).map(d => d.id));
   const solo = ch.filter(d => d.precio_origen === 'propio');
   // 15-dic-2026 (Carlos): 19 Chavitar quedaron sin su gemela de Servillantas (la lista del 14 dic ya no la trae) y CONSERVAN el precio y margen que tenian antes; no se les exige el 25-35%.
   const CONSERVAN_PRECIO_ANTERIOR = ['215/60R17ARC', '215/55R18ATLAS', '235/50R18GRD', '235/60R18GRD', '275/45R20ILINK', '235/55R19MK', '185/65R15SAF', '185/65R14VIN', '185/65R15VIN', '195/55R15VIN', '195/R15VIN', '225/60R17VIN', '235/70R16WIN', '185/55R15VIN', '215/55R18VIN', '225/40R18VIN', '225/45R18VIN', '225/55R18VIN', '235/70R16ATWIN'];
@@ -132,9 +138,9 @@ const r2 = x => Math.round(x * 100) / 100;
     const txt = doc.getElementById('cnt').textContent, total = parseInt(txt, 10) || 0;
     if (total > 60) { saltados++; continue; }
     const mejores = [...doc.querySelectorAll('#res .ri')].filter(ri => ri.querySelector('.franja-compra') && /COMPRAR EN/.test(ri.querySelector('.franja-compra').textContent)).map(ri => ri.querySelector('.ochk').getAttribute('data-cve'));
-    G.filter(m => m[0].medida === med).forEach(m => { const a = m.find(d => d.activo); revisados++; if (!mejores.includes(llaveDoc(a))) difUI.push([a.id, mejores]); });
+    G.filter(m => m[0].medida === med).forEach(m => { const a = pref(m); revisados++; if (!mejores.includes(llaveDoc(a))) difUI.push([a.id, mejores]); });
   }
-  ok('28 en ' + revisados + ' grupos, el documento activo del bot es EXACTAMENTE la fila "COMPRAR EN" del buscador del cotizador (' + saltados + ' medidas con más de 60 resultados se omiten)', revisados > 0 && difUI.length === 0, difUI.slice(0, 3));
+  ok('28 en ' + revisados + ' grupos, el preferido del grupo es EXACTAMENTE la fila "COMPRAR EN" del buscador del cotizador (' + saltados + ' medidas con más de 60 resultados se omiten)', revisados > 0 && difUI.length === 0, difUI.slice(0, 3));
   ok('29 reglas_precios_bot.json trae las reglas de Chavitar y CHAV entre los proveedores ocultos', reg.chavitar && /30%/.test(reg.chavitar.precio_solo_chavitar) && /SIN IVA/.test(reg.chavitar.proveedor) && /CHAV/.test(reg.proveedor_visible) && /activo/.test(reg.equivalentes_y_duplicados));
   console.log('  ℹ️ documentos: ' + cat.length + ' · activos: ' + activos.length + ' · desactivados por duplicado: ' + (cat.length - activos.length) + ' · grupos: ' + G.length + ' · Chavitar activas: ' + ch.filter(d => d.activo).length + ' (solo-Chavitar ' + solo.length + ')');
   console.log('\n' + passed + ' pasaron, ' + failed + ' fallaron');

@@ -74,6 +74,13 @@ docs.filter(d => d.proveedor === 'CHAV' && d.equivalentes).forEach(d => {
 const margenReal = d => 1 - d.base_precio / d.precio_contado;
 const mejorPorMargen = (a, b) => { const x = margenReal(b) - margenReal(a); if (Math.abs(x) > 1e-4) return x;
   const c = (a.proveedor === 'CHAV' ? 0 : 1) - (b.proveedor === 'CHAV' ? 0 : 1); if (c) return c; return a.precio_contado - b.precio_contado; };
+// Carlos 16-dic-2026: el bot de llantas NO ofrece Chavitar (lo filtra el propio bot). Poner en true solo si el bot vuelve a ofrecerlas.
+const BOT_OFRECE_CHAVITAR = false;
+// Tipo de dibujo escrito en la descripción (AT, R/T, M/T). «MT172» o «HAT51» son nombres de modelo y no cuentan.
+const tipoDibujo = d => { const m = /(?:^|\s)([ARM])\/?T(?=\s|$)/i.exec(d.desc); return m ? m[1].toUpperCase() : ''; };
+// Dos descripciones de un mismo proveedor en un grupo son llantas distintas (LT / pasajero, A/T / R/T). De proveedores distintos es la
+// misma llanta, salvo que las dos digan un tipo de dibujo diferente.
+const mismaLlantaOtroProveedor = (a, b) => a.proveedor !== b.proveedor && !(tipoDibujo(a) && tipoDibujo(b) && tipoDibujo(a) !== tipoDibujo(b));
 const grupos = new Map();
 docs.forEach(d => { if (padre.has(d.id)) { const k = raiz(d.id); if (!grupos.has(k)) grupos.set(k, []); grupos.get(k).push(d); } });
 let nGrupos = 0, nDesactivados = 0; const porProvGana = { CHAV: 0, SERV: 0, VEGA: 0 };
@@ -81,7 +88,16 @@ grupos.forEach(m => {
   if (m.length < 2) return;
   const orden = m.slice().sort(mejorPorMargen);
   const g = 'G-' + orden[0].id; nGrupos++; porProvGana[orden[0].proveedor]++;
-  orden.forEach((d, i) => { d.grupo = g; if (i > 0) { d.activo = false; d.desactivado_por = orden[0].id; nDesactivados++; } });
+  if (BOT_OFRECE_CHAVITAR) { orden.forEach((d, i) => { d.grupo = g; if (i > 0) { d.activo = false; d.desactivado_por = orden[0].id; nDesactivados++; } }); return; }
+  // El bot descarta las Chavitar, así que una Chavitar NUNCA puede apagar una llanta de otro proveedor (el bot se quedaría sin ella).
+  // Entre Serv/VEGA del mismo grupo solo se apaga la que es la MISMA llanta en otro proveedor (queda la de mayor margen).
+  const visibles = [];
+  orden.forEach((d, i) => {
+    d.grupo = g;
+    if (d.proveedor === 'CHAV') { if (i > 0) { d.activo = false; d.desactivado_por = orden[0].id; nDesactivados++; } return; }
+    const igual = visibles.find(k => mismaLlantaOtroProveedor(k, d));
+    if (igual) { d.activo = false; d.desactivado_por = igual.id; nDesactivados++; } else visibles.push(d);
+  });
 });
 // Dos códigos de Chavitar con la MISMA medida, marca y descripción (y distinto precio): en el cotizador salen las dos para que el
 // asesor decida; el bot no puede mostrarle al cliente dos opciones idénticas, así que deja activa la de menor costo.
@@ -127,7 +143,9 @@ const reglas = {
     meses: 'precio_meses = precio_contado x 1.05, igual que los demas proveedores.',
     descripcion: 'desc ya es la homologa: si hay equivalente se usa la descripcion del equivalente mas barato (Servillantas si empatan).'
   },
-  equivalentes_y_duplicados: 'Las llantas equivalentes entre proveedores forman un grupo (campo grupo). En cada grupo SOLO el documento de MAYOR MARGEN tiene activo:true (empate: Chavitar y luego menor precio; equivale al de menor costo para nosotros); los demas traen activo:false y desactivado_por. El bot solo usa activo:true: asi nunca sale la misma llanta dos veces y la compra va al proveedor mas barato.'
+  equivalentes_y_duplicados: BOT_OFRECE_CHAVITAR
+    ? 'Las llantas equivalentes entre proveedores forman un grupo (campo grupo). En cada grupo SOLO el documento de MAYOR MARGEN tiene activo:true (empate: Chavitar y luego menor precio; equivale al de menor costo para nosotros); los demas traen activo:false y desactivado_por. El bot solo usa activo:true: asi nunca sale la misma llanta dos veces y la compra va al proveedor mas barato.'
+    : 'Las llantas equivalentes entre proveedores forman un grupo (campo grupo). El bot NO ofrece Chavitar (la descarta), por eso una Chavitar nunca desactiva una llanta de Servillantas/VEGA. La misma llanta en Servillantas y en VEGA queda con un solo documento activo:true (mayor margen) y el otro con activo:false y desactivado_por; llantas distintas del grupo quedan todas activas. El bot solo usa activo:true.'
 };
 fs.writeFileSync(path.join(OUT, 'catalogo_llantas_bot.json'), JSON.stringify(docs));
 fs.writeFileSync(path.join(OUT, 'reglas_precios_bot.json'), JSON.stringify(reglas, null, 2));
