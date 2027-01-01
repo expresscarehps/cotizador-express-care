@@ -363,7 +363,7 @@ const textoLetrero = r => $(r, 'estado-guardado').textContent;
     ok('L2 con No. de orden: el aviso lleva "Auto en servicio #2319", igual que el Sheet', so === 'Auto en servicio #2319' && ao === so, { so, ao });
     const p = r.aviso()[0].body;
     ok('L3 el aviso lleva sus 13 campos (los 10 de siempre + origen + servicios y servicio para el botón de cita)', ['telefono','cliente','folio','asesor','total','ref','grupo','versionCotizacion','fuente','version','origen','servicios','servicio'].every(k => k in p) && Object.keys(p).length === 13, Object.keys(p));
-    ok('L4 la versión de la página es nueva (no "fase1")', /^(dev|prod) 2026-1[0-2]-\d\d \w+/.test(p.version) && !/fase1/.test(p.version), p.version);
+    ok('L4 la versión de la página es nueva (no "fase1")', /^(dev|prod) 202[6-9]-\d\d-\d\d \w+/.test(p.version) && !/fase1/.test(p.version), p.version);
   }
   {
     const r = abrir({ confirm: true }); await esperar(80);
